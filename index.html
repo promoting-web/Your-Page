@@ -3,513 +3,813 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Or Your-Page — Web/App, Business, Work & Affiliate Directory</title>
-    <!-- Tailwind CSS via CDN -->
+    <title>Your-Page — Web/Apps, Business, Work & Affiliate Directory</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons via CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    }
-                }
-            }
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
         }
-    </script>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .card-hover {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+        }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen flex flex-col">
 
     <!-- Top Announcement Banner -->
-    <div id="top-banner" class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white px-4 py-2.5 text-sm shadow-sm relative z-40">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-center">
-            <span class="inline-flex items-center gap-1.5 font-medium">
-                <span class="bg-white/20 text-white text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">New</span>
-                <span>Want to be in <strong>Top Lists</strong>? Coming Soon!</span>
+    <div id="top-lists-banner" class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white px-4 py-2.5 text-center text-xs sm:text-sm font-medium relative shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/20 text-white">
+                New
             </span>
-            <button onclick="openNotifyModal()" class="inline-flex items-center gap-1 bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-xs px-3 py-1 rounded-full shadow-sm transition active:scale-95">
-                <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+            <span>Want to be in <strong>Top Lists</strong>? Coming Soon!</span>
+            <button type="button" onclick="openNotifyModal()" class="ml-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-semibold transition shadow-xs">
+                <i data-lucide="bell" class="w-3 h-3"></i>
                 Notify Me
             </button>
         </div>
     </div>
 
     <!-- Navigation Header -->
-    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <!-- Boxed Brand Title: Your-Page -->
-            <a href="#top" onclick="showLivePage()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 text-white border border-slate-800 shadow-sm hover:bg-slate-800 transition shrink-0">
-                <div class="w-6 h-6 rounded-lg bg-indigo-500 flex items-center justify-center text-white">
-                    <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-                </div>
-                <span class="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap">Your-Page</span>
-            </a>
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Profile / Your-Page Button -->
+            <button type="button" id="nav-brand-btn" onclick="openUserHub('saved')" class="inline-flex items-center gap-2.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl shadow-xs transition group text-left" title="Open Your Profile, Saved & Liked">
+                <span id="nav-user-avatar" class="w-7 h-7 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-200 overflow-hidden shrink-0">
+                    <!-- Default Circular Person Silhouette -->
+                    <svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path>
+                    </svg>
+                </span>
+                <span class="font-bold text-sm sm:text-base tracking-tight">Your-Page</span>
+            </button>
 
-            <!-- Full-Page Section Quick Nav -->
-            <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/60">
-                <button type="button" onclick="showLivePage('All')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white hover:text-slate-900 transition">All Lists</button>
-                <button type="button" onclick="showLivePage('Website')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white hover:text-slate-900 transition">Web/Apps</button>
-                <button type="button" onclick="showLivePage('Business')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white hover:text-slate-900 transition">Business</button>
-                <button type="button" onclick="showLivePage('Work')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white hover:text-slate-900 transition">Work</button>
-                <button type="button" onclick="showLivePage('Affiliate Marketing')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white hover:text-slate-900 transition">Affiliate</button>
-                <button type="button" id="nav-create-btn" onclick="openCreatePage()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 transition">Create</button>
-            </nav>
-
-            <!-- Action Buttons -->
+            <!-- Right Header Quick Pills & Back Navigation -->
             <div class="flex items-center gap-2">
-                <button type="button" onclick="openCreatePage()" class="md:hidden bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1">
-                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                    Create
+                <button type="button" onclick="openUserHub('saved')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition" title="View Saved">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    <span class="hidden sm:inline">Saved</span>
+                    <span id="nav-saved-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white text-slate-700">0</span>
+                </button>
+                <button type="button" onclick="openUserHub('liked')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 transition" title="View Liked">
+                    <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i>
+                    <span class="hidden sm:inline">Liked</span>
+                    <span id="nav-liked-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white text-slate-700">0</span>
+                </button>
+                <button type="button" id="nav-back-btn" onclick="showLivePage()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Back</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Full-Page Main Content -->
-    <main id="top" class="flex-1 w-full">
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-        <!-- LIVE PAGE VIEW (Shown by default) -->
-        <div id="live-page-view">
-            <!-- Full-Page Directory Showcase: Boxed Your-Page + All Uploaded Lists -->
-            <section id="directory-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex flex-col items-start gap-2">
-                        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-sm">
-                            <div class="w-6 h-6 rounded-lg bg-indigo-500 flex items-center justify-center text-white">
-                                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-                            </div>
-                            <span class="font-extrabold text-base sm:text-lg tracking-tight">Your-Page</span>
-                        </div>
-                        <p class="text-xs sm:text-sm text-slate-500">Browse all uploaded web/apps, ventures, portfolios, and partner recommendations.</p>
-                    </div>
+        <!-- VIEW 1: LIVE PUBLIC HUB -->
+        <section id="view-live" class="space-y-6">
+            <!-- Subtitle -->
+            <div>
+                <p class="text-sm text-slate-600 max-w-2xl">
+                    Browse all uploaded web/apps, ventures, portfolios, and partner recommendations.
+                </p>
+            </div>
 
-                    <!-- Search Input + My Lists Button + Filters Button -->
-                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                        <div class="relative flex-1 min-w-[200px] lg:w-72">
-                            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="text" id="directory-search-input" oninput="handleDirectorySearch(this.value)"
-                                placeholder="Search all lists..."
-                                class="w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                            <button type="button" id="clear-search-btn" onclick="clearSearchQuery()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-
-                        <!-- Small My Lists Toggle Button -->
-                        <button type="button" id="my-lists-toggle-btn" onclick="toggleMyListsOnly()"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition shrink-0">
-                            <i data-lucide="user-check" class="w-4 h-4 text-indigo-600"></i>
-                            <span>My Lists</span>
-                            <span id="my-lists-count-badge" class="bg-slate-100 text-slate-700 text-[11px] font-bold px-1.5 py-0.5 rounded-full">0</span>
-                        </button>
-
-                        <button type="button" id="toggle-filters-btn" onclick="toggleFiltersPanel()"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition shrink-0">
-                            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
-                            <span>Filters</span>
-                            <span id="active-filters-badge" class="hidden bg-indigo-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full">0</span>
-                        </button>
-                    </div>
+            <!-- Compact Search & Filter Bar -->
+            <div class="space-y-2.5">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="directory-search" oninput="handleDirectorySearch(this.value)"
+                        placeholder="Search all lists..."
+                        class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition shadow-2xs">
                 </div>
 
-                <!-- Clean Unified Directory Grid (No section headings or extra banners) -->
-                <div id="full-directory-content">
-                    <!-- Dynamic cards rendered here -->
-                </div>
-            </section>
-        </div>
-
-        <!-- Floating Filters Overlay Page (Opens when user taps Filters) -->
-        <div id="filters-panel" onclick="if(event.target === this) toggleFiltersPanel()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="filter" class="w-4 h-4 text-indigo-600"></i>
-                        <h3 class="font-extrabold text-base text-slate-900">Filter & Sort Lists</h3>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <button type="button" onclick="resetDirectoryFilters()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-                            Reset
-                        </button>
-                        <button type="button" onclick="toggleFiltersPanel()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
-                            <i data-lucide="x" class="w-5 h-5"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Category Filter Pills -->
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-semibold text-slate-700">Categories</label>
-                    <div id="directory-category-tabs" class="flex flex-wrap items-center gap-2">
-                        <!-- Category pills rendered via JS -->
-                    </div>
-                </div>
-
-                <div class="space-y-3">
-                    <!-- Offer & Tag Filter -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Offer & Tag</label>
-                        <select id="filter-status-select" onchange="setDirectoryStatusFilter(this.value)"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="all">All Entries</option>
-                            <option value="deals">Has Price / Discount Tag</option>
-                        </select>
-                    </div>
-
-                    <!-- Sort Order -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sort By</label>
-                        <select id="filter-sort-select" onchange="setDirectorySort(this.value)"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="popular">Most Viewed</option>
-                            <option value="default">Newest First</option>
-                            <option value="az">Title (A → Z)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="pt-2 border-t border-slate-100">
-                    <button type="button" onclick="toggleFiltersPanel()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-                        Apply & View Results
+                <div class="flex items-center gap-2">
+                    <button type="button" id="filters-toggle-btn" onclick="toggleFiltersPanel()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition shadow-2xs">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+                        <span>Filters</span>
+                        <span id="active-filters-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">1</span>
                     </button>
                 </div>
             </div>
-        </div>
 
-        <!-- CREATE PAGE VIEW (Hidden from live page; opens when user touches Create option) -->
-        <section id="create-section" class="hidden bg-slate-100/80 min-h-[80vh] py-10">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <button type="button" onclick="showLivePage()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl shadow-sm mb-3 transition">
-                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                            Back to Live Page
-                        </button>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Create & Customize Your-Page</h2>
-                        <p class="text-sm text-slate-600 mt-1">Update your profile details and add items to your Web/Apps, Business List, Work, or Affiliate Marketing Lists.</p>
+            <!-- Live Directory Grid -->
+            <div id="directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Cards rendered dynamically -->
+            </div>
+
+            <!-- Empty Search/Filter State -->
+            <div id="directory-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="folder-open" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">No lists found</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto">No entries match your current search or filter settings.</p>
+                <div class="pt-2">
+                    <button type="button" onclick="resetDirectoryFilters()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        Reset Filters
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: USER PROFILE, SAVED, LIKED & MY LISTS HUB -->
+        <section id="view-user-hub" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button type="button" onclick="showLivePage()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Back to Live Page</span>
+                </button>
+                <button type="button" onclick="openCreatePage()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Create New List</span>
+                </button>
+            </div>
+
+            <!-- Profile Header & Photo Uploader -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <div id="hub-user-avatar" class="w-16 h-16 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                            <svg class="w-9 h-9 text-slate-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path>
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0 space-y-1.5">
+                            <div class="flex items-center gap-1.5 max-w-xs">
+                                <span class="text-slate-400 font-bold text-base">@</span>
+                                <input type="text" id="hub-profile-handle-input" oninput="updateProfileHandleFromHub(this.value)"
+                                    placeholder="yourname"
+                                    class="w-full px-2.5 py-1 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 rounded-lg text-base sm:text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500">Edit your name, upload photo, and manage your saved, liked, and created lists.</p>
+                        </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="showLivePage()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-3 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                            View Live Page
-                        </button>
-                        <button type="button" onclick="openItemModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            Add to Your List
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold shadow-sm transition">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                            <span>Upload Photo</span>
+                            <input type="file" accept="image/*" onchange="handleProfileAvatarUpload(event)" class="hidden">
+                        </label>
+                        <button type="button" id="remove-photo-btn" onclick="removeProfileAvatar()" class="hidden px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                            Remove
                         </button>
                     </div>
                 </div>
 
-                <!-- Profile & Branding Customizer Card -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <!-- Personal Recovery Code & Restore Box -->
+                <div class="pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-600"></i>
+                                Your Recovery Code
+                            </span>
+                            <button type="button" onclick="copyRecoveryCode()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold shadow-xs transition">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span>Copy Code</span>
+                            </button>
+                        </div>
+                        <input type="text" id="user-recovery-code-display" readonly
+                            class="w-full px-2.5 py-1.5 bg-white border border-amber-200 rounded-lg text-[11px] font-mono text-slate-700 select-all focus:outline-none">
+                        <p class="text-[11px] text-amber-800 leading-snug">
+                            <strong>Save this code!</strong> Your data auto-saves here. If you reset your browser, paste this code on the right to restore everything.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-3.5 space-y-2">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-indigo-600"></i>
+                            Restore From Code
+                        </span>
                         <div class="flex items-center gap-2">
+                            <input type="text" id="restore-code-input" placeholder="Paste your saved YP-... code here"
+                                class="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="button" onclick="restoreFromRecoveryCode()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition shrink-0">
+                                Restore
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-snug">
+                            Restores your profile name, photo, created lists, saved bookmarks, and likes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs: Saved Lists | Liked Lists | My Lists -->
+            <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+                <button type="button" id="hub-tab-saved" onclick="setUserHubTab('saved')"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white transition">
+                    <i data-lucide="bookmark" class="w-4 h-4"></i>
+                    <span>Saved Lists</span>
+                    <span id="hub-saved-count" class="px-1.5 py-0.5 rounded-full text-[11px] bg-white/20 text-white">0</span>
+                </button>
+                <button type="button" id="hub-tab-liked" onclick="setUserHubTab('liked')"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                    <i data-lucide="heart" class="w-4 h-4"></i>
+                    <span>Liked Lists</span>
+                    <span id="hub-liked-count" class="px-1.5 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-700">0</span>
+                </button>
+                <button type="button" id="hub-tab-mine" onclick="setUserHubTab('mine')"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    <span>My Lists</span>
+                    <span id="hub-mine-count" class="px-1.5 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-700">0</span>
+                </button>
+            </div>
+
+            <!-- Tab Content Grid -->
+            <div id="user-hub-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            <div id="user-hub-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+                <p id="user-hub-empty-title" class="text-base font-bold text-slate-900">No lists here yet</p>
+                <p id="user-hub-empty-desc" class="text-sm text-slate-500">Tap Save or Like on any list in the live directory to keep them here.</p>
+            </div>
+        </section>
+
+        <!-- VIEW 3: CREATE & MANAGE PAGE -->
+        <section id="view-create" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Create & Manage Your-Page</h2>
+                    <p class="text-sm text-slate-500">Add your web/apps, business list, work portfolio, or affiliate links.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openItemModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Add to Your List
+                    </button>
+                    <button type="button" onclick="showLivePage()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        View Live Page
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left Column: Profile Customizer & Backup -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                             <i data-lucide="user-circle" class="w-5 h-5 text-indigo-600"></i>
-                            <h3 class="font-bold text-base text-slate-900">Profile & Page Branding</h3>
+                            Profile & Branding
+                        </h3>
+                        <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">Auto-saved</span>
+                    </div>
+
+                    <!-- Profile Photo Upload -->
+                    <div class="flex items-center gap-4">
+                        <div id="avatar-preview-box" class="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                            <svg class="w-8 h-8 text-slate-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                Upload Profile Image
+                                <input type="file" id="profile-avatar-upload" accept="image/*" onchange="handleProfileAvatarUpload(event)" class="hidden">
+                            </label>
+                            <p class="text-[11px] text-slate-400">Appears on the top-left Your-Page button.</p>
+                        </div>
+                    </div>
+
+                    <!-- Username / Handle -->
+                    <div>
+                        <label for="profile-handle" class="block text-xs font-semibold text-slate-700 mb-1.5">Username / Handle</label>
+                        <div class="flex items-center">
+                            <span class="px-3 py-2 bg-slate-100 border border-r-0 border-slate-200 rounded-l-xl text-sm text-slate-500 font-medium">@</span>
+                            <input type="text" id="profile-handle" oninput="updateProfileField('handle', this.value)" placeholder="yourname"
+                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-r-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- Bio -->
+                    <div>
+                        <label for="profile-bio" class="block text-xs font-semibold text-slate-700 mb-1.5">Page Bio / Tagline</label>
+                        <textarea id="profile-bio" rows="2" oninput="updateProfileField('bio', this.value)"
+                            placeholder="Tell visitors about your web/apps, business, work, or favorite recommendations..."
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+
+                    <!-- Theme Picker -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2">Card Accent Theme</label>
+                        <div id="theme-selector" class="grid grid-cols-2 gap-2.5">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Backup & Restore -->
+                    <div class="pt-3 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-700">Backup & Restore Data</span>
+                            <span class="text-[11px] text-emerald-600 font-medium">Persistent Storage Active</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="exportBackupFile()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Download permanent backup file">
+                            <button type="button" onclick="exportBackupFile()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Backup</span>
+                                Backup File
                             </button>
-                            <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Restore from backup file">
+                            <label class="flex-1 cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
                                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                                <span>Restore</span>
+                                Restore File
                                 <input type="file" accept=".json,application/json" onchange="importBackupFile(event)" class="hidden">
                             </label>
                         </div>
                     </div>
+                </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Display Handle</label>
-                            <input type="text" id="profile-handle" oninput="updateProfile('handle', this.value)" placeholder="yourpage"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Profile Avatar / Photo</label>
-                            <div class="flex items-center gap-2.5">
-                                <div id="profile-avatar-preview" class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">YP</div>
-                                <input type="text" id="profile-avatar" oninput="updateProfile('avatar', this.value)" placeholder="Initials or image URL"
-                                    class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
-                                    Upload
-                                    <input type="file" accept="image/*" onchange="handleProfileAvatarUpload(event)" class="hidden">
-                                </label>
-                            </div>
-                        </div>
+                <!-- Right Column: Manage Current User's Entries -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="list-checks" class="w-5 h-5 text-indigo-600"></i>
+                            Your Listed Items (<span id="editor-item-count">0</span>)
+                        </h3>
+                        <button type="button" onclick="openItemModal()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Entry
+                        </button>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Page Bio / Tagline</label>
-                        <input type="text" id="profile-bio" oninput="updateProfile('bio', this.value)" placeholder="Curated web/apps, ventures, and recommendations..."
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Accent Theme</label>
-                        <div id="theme-selector" class="flex flex-wrap gap-2"></div>
+                    <div id="editor-items-list" class="space-y-3">
+                        <!-- Rendered dynamically -->
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- FULL-PAGE PRIVACY POLICY VIEW (Opens when user clicks Privacy Policy in footer) -->
-        <section id="privacy-page-view" class="hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-            <button type="button" onclick="showLivePage()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl shadow-sm transition">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                Back to Your-Page
-            </button>
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <!-- VIEW 4: PRIVACY POLICY PAGE -->
+        <section id="view-privacy" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="showLivePage()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Back to Your-Page</span>
+                </button>
+                <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Privacy Policy</span>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5 text-sm text-slate-600 leading-relaxed">
                 <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
                     <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Privacy Policy</h1>
-                        <p class="text-xs text-slate-500">How Your-Page handles your data and local storage</p>
+                        <h2 class="text-xl font-extrabold text-slate-900">Privacy Policy & Platform Reality</h2>
+                        <p class="text-xs text-slate-500">How Your-Page works and how your information is handled</p>
                     </div>
                 </div>
-                <div class="text-sm text-slate-600 space-y-4 leading-relaxed">
-                    <p><strong>1. Multi-Layer Persistent Storage:</strong> Your-Page saves your listings across browser <code>localStorage</code> and <code>IndexedDB</code> with persistent storage protection so your entries stay safe across sessions. You can also download a portable backup file anytime from the Create page.</p>
-                    <p><strong>2. Complete User Control:</strong> Everything you create, edit, or upload remains saved until you manually delete it. No demo data is injected.</p>
-                    <p><strong>3. External & Affiliate Links:</strong> Listings on Your-Page may link to third-party web/apps, businesses, or affiliate offers. When you click any external link, a safety confirmation warning appears before redirecting you outside Your-Page.</p>
-                    <p><strong>4. Contact Us:</strong> If you have questions about privacy or data removal, reach us directly via Gmail at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=techyrewardstechnical@gmail.com&su=Your-Page%20Privacy%20Policy" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">techyrewardstechnical@gmail.com</a>.</p>
+
+                <div class="space-y-2">
+                    <h3 class="font-bold text-slate-900">1. How This Web/App Works</h3>
+                    <p><strong>Your-Page</strong> is a lightweight, browser-based directory where users can publish and organize links to their Web/Apps, Businesses, Work Portfolios, Affiliate Lists, and Custom Categories in one clean place.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="font-bold text-slate-900">2. Local Browser Storage & Recovery Code</h3>
+                    <p>All listings, profile photos, bookmarks, and likes are stored directly inside your browser storage (<code>localStorage</code> &amp; <code>IndexedDB</code>). You can also copy your personal <strong>Recovery Code</strong> on your profile page to restore your data anytime.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="font-bold text-slate-900">3. No Hidden Tracking or Data Selling</h3>
+                    <p>We do not sell, rent, or trade your personal information to third parties. View counts are recorded quietly in the background when visitors interact with listings.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="font-bold text-slate-900">4. Support & Inquiries</h3>
+                    <p>Have questions or privacy concerns? Reach out directly at
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=techyrewardstechnical@gmail.com&su=Your-Page%20Privacy%20Inquiry" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 underline">techyrewardstechnical@gmail.com</a>.
+                    </p>
                 </div>
             </div>
         </section>
 
-        <!-- FULL-PAGE TERMS & CONDITIONS VIEW (Opens when user clicks Terms & Conditions in footer) -->
-        <section id="terms-page-view" class="hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-            <button type="button" onclick="showLivePage()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl shadow-sm transition">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                Back to Your-Page
-            </button>
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <!-- VIEW 5: TERMS & CONDITIONS PAGE -->
+        <section id="view-terms" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="showLivePage()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Back to Your-Page</span>
+                </button>
+                <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-1 rounded-full">Terms & Conditions</span>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5 text-sm text-slate-600 leading-relaxed">
                 <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
                     <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                         <i data-lucide="file-text" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Terms & Conditions</h1>
-                        <p class="text-xs text-slate-500">Reality of this web/app, how additions work & safety rules</p>
+                        <h2 class="text-xl font-extrabold text-slate-900">Terms & Conditions & Safety Rules</h2>
+                        <p class="text-xs text-slate-500">Important guidelines for creating listings and browsing links</p>
                     </div>
                 </div>
-                <div class="text-sm text-slate-600 space-y-4 leading-relaxed">
-                    <p><strong>1. Reality of This Web/App & How Additions Work:</strong> Your-Page is a self-service directory web/app. Only entries added by users appear on the live page, saved persistently in your browser storage and sorted by view counts.</p>
-                    <p><strong>2. Link Safety Warning (Do Not Click Unknown Links Blindly):</strong> Every external link on this web/app triggers an alert prompt showing the full destination URL before continuing. Never click suspicious links, and never share passwords, OTPs, or banking details on unverified third-party pages.</p>
-                    <p><strong>3. Creator & Affiliate Responsibility:</strong> Users are responsible for the accuracy and safety of the web/apps, businesses, work portfolios, and affiliate links they add. Always verify product terms and offers independently before making any purchase.</p>
-                    <p><strong>4. Contact & Support:</strong> To report an issue or ask a question, contact us via Gmail at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=techyrewardstechnical@gmail.com&su=Your-Page%20Terms%20Support" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">techyrewardstechnical@gmail.com</a>.</p>
+
+                <div class="space-y-2">
+                    <h3 class="font-bold text-slate-900">1. How Additions Work</h3>
+                    <p>Anyone using the <strong>Create</strong> tool can add new listings with a title, description, category, image, and optional destination URL. Listings are user-submitted and are not manually verified by Your-Page.</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-950 space-y-1.5">
+                    <h3 class="font-bold flex items-center gap-1.5">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                        2. Stay Safe — Do Not Click Untrusted Links
+                    </h3>
+                    <p class="text-xs sm:text-sm leading-relaxed">
+                        External links on this platform may lead to third-party web/apps or affiliate pages. <strong>Never click suspicious or unknown links</strong>, never share passwords, OTPs, or banking details on external pages, and always verify the destination URL when our link alert appears before continuing.
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="font-bold text-slate-900">3. User Responsibility</h3>
+                    <p>You are solely responsible for the content, images, and links you add to your page. Do not post harmful, fraudulent, misleading, or illegal links.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="font-bold text-slate-900">4. No Liability</h3>
+                    <p>Your-Page provides this directory "as-is" and is not responsible for the content, availability, or safety of external third-party web/apps.</p>
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- Add / Edit Item Modal -->
-    <div id="item-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 id="item-modal-title" class="font-extrabold text-lg text-slate-900">Add New Entry</h3>
-                <button type="button" onclick="closeItemModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+    <!-- Bottom Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-center sm:justify-between gap-4 text-xs sm:text-sm text-slate-600">
+            <div class="flex flex-wrap items-center justify-center gap-5">
+                <button type="button" onclick="openLegalPage('privacy')" class="hover:text-indigo-600 font-medium transition">Privacy Policy</button>
+                <button type="button" onclick="openLegalPage('terms')" class="hover:text-indigo-600 font-medium transition">Terms &amp; Conditions</button>
             </div>
-            <form id="item-form" onsubmit="saveItemForm(event)" class="space-y-4">
-                <input type="hidden" id="edit-item-id">
-                <input type="hidden" id="item-image-data">
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Logo / Image</label>
-                        <label class="cursor-pointer flex flex-col items-center justify-center h-[42px] px-2 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 rounded-xl text-xs font-semibold text-slate-700 transition overflow-hidden">
-                            <span id="item-upload-label" class="inline-flex items-center gap-1 truncate">
-                                <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-600"></i>
-                                <span>Upload</span>
-                            </span>
-                            <input type="file" id="item-image-file" accept="image/*" onchange="handleItemImageUpload(event)" class="hidden">
-                        </label>
-                    </div>
-                    <div class="sm:col-span-3">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Title / Name *</label>
-                        <input type="text" id="item-title" required placeholder="e.g. My SaaS Web/App or Affiliate Pick"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                </div>
-                <div id="item-image-preview-row" class="hidden items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                    <div class="flex items-center gap-2.5">
-                        <img id="item-image-preview" src="" alt="Preview" class="w-9 h-9 rounded-lg object-cover border border-slate-200">
-                        <span class="text-xs font-medium text-slate-700">Image attached</span>
-                    </div>
-                    <button type="button" onclick="clearItemImage()" class="text-xs font-semibold text-rose-600 hover:underline">Remove</button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
-                        <select id="item-category" onchange="toggleCustomCategoryField(this.value)"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="Website">Web/App</option>
-                            <option value="Business">Business List</option>
-                            <option value="Work">Work & Portfolio</option>
-                            <option value="Affiliate Marketing">Affiliate Marketing Lists</option>
-                            <option value="Others">Others</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Price / Promo Tag (Optional)</label>
-                        <input type="text" id="item-price" placeholder="e.g. 20% OFF, Free, $49"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                </div>
-                <div id="custom-category-wrapper" class="hidden">
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Custom Category Name *</label>
-                    <input type="text" id="item-custom-category" placeholder="e.g. Newsletter, Course, YouTube Channel"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Destination / Affiliate Link (Optional)</label>
-                    <input type="url" id="item-url" placeholder="https://example.com"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Short Description</label>
-                    <textarea id="item-description" rows="2" placeholder="Describe what you offer or why you recommend this..."
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="closeItemModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Save Entry</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Top Lists Notify Modal -->
-    <div id="notify-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
-            <div class="flex items-center justify-between">
-                <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-full">Top Lists Waitlist</span>
-                <button type="button" onclick="closeNotifyModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=techyrewardstechnical@gmail.com&su=Support%20Inquiry%20-%20Your-Page"
+                   target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold shadow-xs transition">
+                    <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                    <span>Contact Us</span>
+                </a>
+                <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-indigo-600 hover:text-indigo-700 font-semibold">Back to top &uarr;</button>
             </div>
-            <div>
-                <h3 class="text-lg font-extrabold text-slate-900">Get Featured in Top Lists</h3>
-                <p class="text-xs text-slate-600 mt-1">Leave your email and we will notify you as soon as Top Lists submissions open.</p>
-            </div>
-            <form onsubmit="submitNotifyForm(event)" class="space-y-3">
-                <input type="email" id="notify-email" required placeholder="you@example.com"
-                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
-                    Join Waitlist
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Full-Page Footer & Legal Links -->
-    <footer class="bg-white border-t border-slate-200 py-6 px-4">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-slate-500">
-            <button type="button" onclick="openLegalPage('privacy')" class="font-semibold text-slate-700 hover:text-indigo-600 transition">
-                Privacy Policy
-            </button>
-            <button type="button" onclick="openLegalPage('terms')" class="font-semibold text-slate-700 hover:text-indigo-600 transition">
-                Terms & Conditions
-            </button>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=techyrewardstechnical@gmail.com&su=Your-Page%20Inquiry"
-                target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold bg-slate-900 text-white hover:bg-indigo-600 transition shadow-xs">
-                <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-                <span>Contact Us</span>
-            </a>
-            <a href="#top" class="font-semibold text-indigo-600 hover:underline">Back to top ↑</a>
         </div>
     </footer>
 
-    <!-- External Link Safety Confirmation Modal -->
-    <div id="link-confirm-modal" onclick="if(event.target === this) closeLinkConfirmModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div class="flex items-center gap-2.5 text-amber-600">
-                <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
-                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+    <!-- FLOATING FILTERS OVERLAY MODAL -->
+    <div id="filters-modal" onclick="if(event.target===this) toggleFiltersPanel(false)" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+                    <h3 class="text-base font-bold text-slate-900">Filter & Sort Lists</h3>
                 </div>
-                <div>
-                    <h3 class="font-extrabold text-base text-slate-900">External Link Safety Check</h3>
-                    <p class="text-xs text-slate-500">You are leaving Your-Page</p>
-                </div>
-            </div>
-            <div class="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                <p>You are about to visit an external link added by a user:</p>
-                <div id="confirm-target-url" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 break-all"></div>
-                <p class="text-xs text-amber-800 bg-amber-50/80 border border-amber-200/80 rounded-xl p-2.5">
-                    <strong>Stay Safe:</strong> Do not click unknown or suspicious links, never share passwords or OTPs on third-party sites, and verify offers before making payments.
-                </p>
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onclick="closeLinkConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">
-                    Cancel
+                <button type="button" onclick="toggleFiltersPanel(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
-                <button type="button" id="confirm-proceed-btn" onclick="proceedToExternalLink()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm inline-flex items-center gap-1.5">
-                    <span>Continue to Link</span>
-                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Category</label>
+                    <div id="category-tabs" class="flex flex-wrap gap-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Offer & Tag</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="filter-status-all" onclick="setDirectoryStatusFilter('all')"
+                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">
+                            All Entries
+                        </button>
+                        <button type="button" id="filter-status-promo" onclick="setDirectoryStatusFilter('promo')"
+                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Has Price / Discount Tag
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="directory-sort" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sort By</label>
+                    <select id="directory-sort" onchange="setDirectorySort(this.value)"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="popular">Popular (Top Ranked)</option>
+                        <option value="newest">Newest First</option>
+                        <option value="az">Title A &rarr; Z</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+                <button type="button" onclick="resetDirectoryFilters()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+                    Reset All
+                </button>
+                <button type="button" onclick="toggleFiltersPanel(false)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                    Show Results
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Custom Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- MODAL: ADD / EDIT DIRECTORY ITEM -->
+    <div id="item-modal" onclick="if(event.target===this) closeItemModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 id="item-modal-title" class="text-base font-bold text-slate-900">Add New Item to Your-Page</h3>
+                <button type="button" onclick="closeItemModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="item-form" onsubmit="saveItemForm(event)" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="item-id">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Logo / Cover Image (Optional)</label>
+                    <div class="flex items-center gap-3.5">
+                        <div id="item-image-preview" class="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 overflow-hidden shrink-0">
+                            <i data-lucide="image" class="w-6 h-6"></i>
+                        </div>
+                        <div class="flex-1 space-y-1">
+                            <div class="flex items-center gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    Choose Image
+                                    <input type="file" id="item-image-input" accept="image/*" onchange="handleItemImageUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" id="item-image-clear" onclick="clearItemImage()" class="hidden text-xs text-rose-600 hover:text-rose-700 font-medium">
+                                    Remove
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-slate-400">PNG, JPG, or WebP. Automatically optimized.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="item-category" class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+                        <select id="item-category" required onchange="toggleCustomCategoryField()"
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="websites">Web/App</option>
+                            <option value="business">Business</option>
+                            <option value="work">Work & Portfolio</option>
+                            <option value="affiliate">Affiliate Marketing</option>
+                            <option value="others">Others (Custom Name)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="item-badge" class="block text-xs font-semibold text-slate-700 mb-1">Tag / Price / Deal (Optional)</label>
+                        <input type="text" id="item-badge" placeholder="e.g. 20% OFF, Free, New"
+                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div id="custom-category-wrapper" class="hidden">
+                    <label for="item-custom-category" class="block text-xs font-semibold text-slate-700 mb-1">Custom Category Name *</label>
+                    <input type="text" id="item-custom-category" placeholder="e.g. Newsletter, YouTube Channel, Course, Community"
+                        class="w-full px-3 py-2 bg-indigo-50/40 border border-indigo-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="item-title" class="block text-xs font-semibold text-slate-700 mb-1">Title *</label>
+                    <input type="text" id="item-title" required placeholder="e.g. My SaaS Web/App or Amazon Tech Picks"
+                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="item-url" class="block text-xs font-semibold text-slate-700 mb-1">Destination / Affiliate URL <span class="text-slate-400 font-normal">(Optional)</span></label>
+                    <input type="text" id="item-url" placeholder="https://example.com (leave blank if no link)"
+                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="item-description" class="block text-xs font-semibold text-slate-700 mb-1">Short Description *</label>
+                    <textarea id="item-description" rows="3" required placeholder="Describe what visitors will find on this link or listing..."
+                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeItemModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: EXTERNAL LINK SAFETY CONFIRMATION ALERT -->
+    <div id="external-link-modal" onclick="if(event.target===this) closeExternalLinkModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-amber-800">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600"></i>
+                    <h3 class="text-base font-bold">External Link Safety Check</h3>
+                </div>
+                <button type="button" onclick="closeExternalLinkModal()" class="p-1.5 rounded-lg text-amber-700/70 hover:text-amber-900 hover:bg-amber-100/70">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    You are leaving <strong>Your-Page</strong> to visit an external link added by a user. Please verify the destination before continuing:
+                </p>
+                <div id="external-link-target" class="px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono text-slate-800 break-all">
+                    https://example.com
+                </div>
+                <p class="text-xs text-slate-500">
+                    Tip: Do not enter sensitive passwords or payment details unless you fully trust this destination.
+                </p>
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeExternalLinkModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="confirmExternalLink()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                        <span>Continue to Link</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: VIEW INFO (WHEN NO URL IS PROVIDED) -->
+    <div id="info-modal" onclick="if(event.target===this) closeInfoModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <span id="info-modal-category" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700">Category</span>
+                <button type="button" onclick="closeInfoModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div id="info-modal-image" class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden shrink-0"></div>
+                    <div>
+                        <h3 id="info-modal-title" class="text-lg font-bold text-slate-900">Title</h3>
+                        <span id="info-modal-badge" class="hidden inline-block mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800"></span>
+                    </div>
+                </div>
+                <p id="info-modal-description" class="text-sm text-slate-600 leading-relaxed pt-1"></p>
+                <div class="pt-3 flex justify-end">
+                    <button type="button" onclick="closeInfoModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TOP LISTS WAITLIST -->
+    <div id="notify-modal" onclick="if(event.target===this) closeNotifyModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] uppercase tracking-wider font-bold bg-white/20 px-2 py-0.5 rounded-full">Coming Soon</span>
+                    <h3 class="text-lg font-bold mt-1">Get Featured in Top Lists</h3>
+                </div>
+                <button type="button" onclick="closeNotifyModal()" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitNotifyForm(event)" class="p-6 space-y-4">
+                <p class="text-sm text-slate-600">
+                    Soon, top-performing web/apps, businesses, work portfolios, and affiliate lists will be highlighted in our curated <strong>Top Lists</strong> showcase. Leave your email to get notified first!
+                </p>
+                <div>
+                    <label for="notify-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                    <input type="email" id="notify-email" required placeholder="you@example.com"
+                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeNotifyModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Close</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Notify Me</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">Saved!</span>
+    </div>
 
     <script>
-        // ==========================================
-        // STATE, CONSTANTS & PERSISTENT STORAGE
-        // ==========================================
-        const STORAGE_KEY = 'or_your_page_v2';
-        const IDB_NAME = 'YourPagePermanentDB';
-        const IDB_STORE = 'appDataStore';
+        const STORAGE_KEY = 'or_your_page_v3';
+        const SESSION_OWNER_KEY = 'or_your_page_session_owner_v1';
+        const DB_NAME = 'YourPagePersistentDB';
+        const DB_STORE = 'appStateStore';
 
-        const CATEGORIES = [
-            { id: 'All', label: 'All Lists', icon: 'layers', badge: 'bg-slate-100 text-slate-700' },
-            { id: 'Website', label: 'Web/Apps', icon: 'globe', badge: 'bg-blue-50 text-blue-700' },
-            { id: 'Business', label: 'Business List', icon: 'briefcase', badge: 'bg-emerald-50 text-emerald-700' },
-            { id: 'Work', label: 'Work & Portfolio', icon: 'folder-kanban', badge: 'bg-purple-50 text-purple-700' },
-            { id: 'Affiliate Marketing', label: 'Affiliate Marketing Lists', icon: 'tag', badge: 'bg-amber-50 text-amber-700' },
-            { id: 'Others', label: 'Others', icon: 'sparkles', badge: 'bg-rose-50 text-rose-700' }
-        ];
+        // Track current browser/user session owner ID
+        let currentSessionOwnerId = '';
+        try {
+            currentSessionOwnerId = localStorage.getItem(SESSION_OWNER_KEY) || '';
+            if (!currentSessionOwnerId) {
+                currentSessionOwnerId = 'user-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+                localStorage.setItem(SESSION_OWNER_KEY, currentSessionOwnerId);
+            }
+        } catch (e) {
+            currentSessionOwnerId = 'user-' + Date.now();
+        }
 
-        const THEMES = {
-            indigo: { name: 'Indigo Clean', swatch: 'bg-indigo-600' },
-            emerald: { name: 'Mint Fresh', swatch: 'bg-emerald-600' },
-            rose: { name: 'Sunset Coral', swatch: 'bg-rose-600' },
-            slate: { name: 'Midnight Pro', swatch: 'bg-slate-900' }
+        const CATEGORIES = {
+            all: { label: 'All', icon: 'layers', color: 'bg-slate-100 text-slate-700' },
+            websites: { label: 'Web/Apps', icon: 'globe', color: 'bg-blue-50 text-blue-700 border-blue-200/60' },
+            business: { label: 'Business', icon: 'briefcase', color: 'bg-emerald-50 text-emerald-700 border-emerald-200/60' },
+            work: { label: 'Work & Portfolio', icon: 'folder-kanban', color: 'bg-violet-50 text-violet-700 border-violet-200/60' },
+            affiliate: { label: 'Affiliate Marketing', icon: 'tag', color: 'bg-amber-50 text-amber-700 border-amber-200/60' },
+            others: { label: 'Others', icon: 'sparkles', color: 'bg-rose-50 text-rose-700 border-rose-200/60' }
         };
 
-        let activeCategory = 'All';
+        const THEMES = {
+            indigo: { name: 'Indigo Clean', bg: 'bg-indigo-600', ring: 'ring-indigo-600', btn: 'bg-indigo-600 hover:bg-indigo-700 text-white' },
+            emerald: { name: 'Mint Fresh', bg: 'bg-emerald-600', ring: 'ring-emerald-600', btn: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
+            rose: { name: 'Sunset Coral', bg: 'bg-rose-600', ring: 'ring-rose-600', btn: 'bg-rose-600 hover:bg-rose-700 text-white' },
+            slate: { name: 'Midnight Pro', bg: 'bg-slate-900', ring: 'ring-slate-900', btn: 'bg-slate-900 hover:bg-slate-800 text-white' }
+        };
+
+        // Live community directory entries shown on Your-Page (no preloaded demo data)
+        const LIVE_COMMUNITY_ITEMS = [];
+
+        function defaultState() {
+            return {
+                profile: {
+                    handle: 'yourpage',
+                    bio: 'Explore curated web/apps, business listings, creative work, and top affiliate recommendations.',
+                    theme: 'indigo',
+                    avatar: ''
+                },
+                items: [],
+                likedIds: [],
+                savedIds: []
+            };
+        }
+
+        function sanitizeLoadedState(parsed) {
+            const base = defaultState();
+            if (!parsed || typeof parsed !== 'object') return base;
+            const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+            const validItems = rawItems.filter(item =>
+                item &&
+                !String(item.id || '').startsWith('demo-') &&
+                !String(item.id || '').startsWith('live-comm-')
+            );
+
+            return {
+                profile: { ...base.profile, ...(parsed.profile || {}) },
+                items: validItems,
+                likedIds: Array.isArray(parsed.likedIds) ? parsed.likedIds : [],
+                savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : []
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    return sanitizeLoadedState(JSON.parse(raw));
+                }
+            } catch (e) {}
+            return defaultState();
+        }
+
+        let appState = loadState();
+        let activeCategory = 'all';
         let activeStatusFilter = 'all';
         let activeSort = 'popular';
         let searchQuery = '';
-        let filtersOpen = false;
-        let myListsOnly = false;
-        let pendingExternalLink = { id: null, url: '' };
+        let currentUploadedItemImage = '';
+        let pendingExternalUrl = '';
+        let activeUserHubTab = 'saved';
 
-        // Request persistent browser storage so browser avoids auto-evicting data
-        if (navigator.storage && navigator.storage.persist) {
-            navigator.storage.persist().catch(() => {});
-        }
-
-        function openPermanentDB() {
+        // IndexedDB Persistence Layer
+        function openPersistentDB() {
             return new Promise((resolve, reject) => {
-                if (!window.indexedDB) return reject('IndexedDB unavailable');
-                const req = indexedDB.open(IDB_NAME, 1);
+                if (!window.indexedDB) return reject(new Error('IndexedDB unsupported'));
+                const req = indexedDB.open(DB_NAME, 1);
                 req.onupgradeneeded = (e) => {
                     const db = e.target.result;
-                    if (!db.objectStoreNames.contains(IDB_STORE)) {
-                        db.createObjectStore(IDB_STORE);
+                    if (!db.objectStoreNames.contains(DB_STORE)) {
+                        db.createObjectStore(DB_STORE);
                     }
                 };
                 req.onsuccess = () => resolve(req.result);
@@ -517,108 +817,970 @@
             });
         }
 
-        async function saveToIndexedDB(data) {
+        async function saveToIndexedDB(stateObj) {
             try {
-                const db = await openPermanentDB();
-                const tx = db.transaction(IDB_STORE, 'readwrite');
-                tx.objectStore(IDB_STORE).put(JSON.stringify(data), STORAGE_KEY);
-            } catch (e) {
-                console.warn('IndexedDB save fallback:', e);
-            }
+                const db = await openPersistentDB();
+                const tx = db.transaction(DB_STORE, 'readwrite');
+                tx.objectStore(DB_STORE).put(JSON.stringify(stateObj), STORAGE_KEY);
+            } catch (e) {}
         }
 
-        async function loadFromIndexedDB() {
+        async function restoreFromIndexedDB() {
             try {
-                const db = await openPermanentDB();
-                return await new Promise((resolve) => {
-                    const tx = db.transaction(IDB_STORE, 'readonly');
-                    const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
-                    req.onsuccess = () => resolve(req.result ? JSON.parse(req.result) : null);
-                    req.onerror = () => resolve(null);
-                });
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function sanitizeLoadedState(parsed) {
-            const rawItems = Array.isArray(parsed?.items) ? parsed.items : [];
-            // Filter out any legacy demo items so only user-created data exists
-            const cleanItems = rawItems.filter(i => !String(i.id || '').startsWith('demo-'));
-            return {
-                profile: {
-                    handle: parsed?.profile?.handle || 'yourpage',
-                    avatar: parsed?.profile?.avatar || 'YP',
-                    bio: parsed?.profile?.bio || '',
-                    theme: parsed?.profile?.theme || 'indigo'
-                },
-                items: cleanItems
-            };
-        }
-
-        function loadState() {
-            try {
-                // Check current key or migrate user items from v1
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('or_your_page_v1');
-                if (raw) {
-                    return sanitizeLoadedState(JSON.parse(raw));
+                if (navigator.storage && navigator.storage.persist) {
+                    navigator.storage.persist().catch(() => {});
                 }
-            } catch (err) {
-                console.error('Failed to load state:', err);
-            }
-            return {
-                profile: {
-                    handle: 'yourpage',
-                    avatar: 'YP',
-                    bio: '',
-                    theme: 'indigo'
-                },
-                items: []
-            };
+                const db = await openPersistentDB();
+                const tx = db.transaction(DB_STORE, 'readonly');
+                const req = tx.objectStore(DB_STORE).get(STORAGE_KEY);
+                req.onsuccess = () => {
+                    if (req.result) {
+                        const localRaw = localStorage.getItem(STORAGE_KEY);
+                        if (!localRaw) {
+                            appState = sanitizeLoadedState(JSON.parse(req.result));
+                            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+                            syncProfileInputs();
+                            updateAvatarPreview();
+                            renderCategoryTabs();
+                            renderDirectory();
+                            renderEditorItems();
+                            renderUserHub();
+                        }
+                    } else {
+                        saveToIndexedDB(appState);
+                    }
+                };
+            } catch (e) {}
         }
-
-        let appState = loadState();
 
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                // Clean up old v1 key if migrated
-                if (localStorage.getItem('or_your_page_v1')) {
-                    localStorage.removeItem('or_your_page_v1');
-                }
-            } catch (err) {
-                console.error('Failed to save to localStorage:', err);
-            }
-            // Also mirror to IndexedDB for durable storage
+            } catch (e) {}
             saveToIndexedDB(appState);
+            updateRecoveryCodeField();
         }
 
+        // Recovery Code Generation & Restoration
+        function generateRecoveryCode() {
+            const userItems = appState.items
+                .filter(i => !String(i.id || '').startsWith('live-comm-'))
+                .map(i => ({
+                    ...i,
+                    image: (i.image && i.image.length < 18000) ? i.image : ''
+                }));
+            const compactPayload = {
+                v: 1,
+                p: {
+                    handle: (appState.profile.handle || 'yourpage').replace(/^@+/, ''),
+                    avatar: (appState.profile.avatar && appState.profile.avatar.length < 18000) ? appState.profile.avatar : '',
+                    bio: appState.profile.bio || '',
+                    theme: appState.profile.theme || 'indigo'
+                },
+                i: userItems,
+                l: Array.from(new Set(appState.likedIds || [])),
+                s: Array.from(new Set(appState.savedIds || []))
+            };
+            const jsonStr = JSON.stringify(compactPayload);
+            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+            return 'YP-' + encoded;
+        }
+
+        function updateRecoveryCodeField() {
+            const field = document.getElementById('user-recovery-code-display');
+            if (!field) return;
+            try {
+                field.value = generateRecoveryCode();
+            } catch (e) {
+                field.value = 'YP-ERROR';
+            }
+        }
+
+        function copyRecoveryCode() {
+            const field = document.getElementById('user-recovery-code-display');
+            if (!field) return;
+            const code = generateRecoveryCode();
+            field.value = code;
+            field.focus();
+            field.select();
+            field.setSelectionRange(0, code.length);
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (e) {}
+            if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).catch(() => {});
+            }
+            showToast('Recovery code copied! Keep it safe.');
+        }
+
+        function restoreFromRecoveryCode() {
+            const input = document.getElementById('restore-code-input');
+            const raw = (input?.value || '').replace(/\s+/g, '').trim();
+            if (!raw) {
+                showToast('Please paste your recovery code first');
+                return;
+            }
+            try {
+                const base64Part = raw.startsWith('YP-') ? raw.slice(3) : raw;
+                const decodedJson = decodeURIComponent(escape(atob(base64Part)));
+                const parsed = JSON.parse(decodedJson);
+                if (!parsed || typeof parsed !== 'object') {
+                    throw new Error('Invalid structure');
+                }
+                const normalized = parsed.v === 1 ? {
+                    profile: parsed.p || {},
+                    items: Array.isArray(parsed.i) ? parsed.i.map(item => ({
+                        ...item,
+                        ownerId: currentSessionOwnerId
+                    })) : [],
+                    likedIds: Array.isArray(parsed.l) ? parsed.l : [],
+                    savedIds: Array.isArray(parsed.s) ? parsed.s : []
+                } : parsed;
+
+                appState = sanitizeLoadedState(normalized);
+                saveState();
+                syncProfileInputs();
+                updateAvatarPreview();
+                renderThemeSelector();
+                renderCategoryTabs();
+                renderDirectory();
+                renderEditorItems();
+                renderUserHub();
+                if (input) input.value = '';
+                showToast('Profile & all saved data restored!');
+            } catch (e) {
+                showToast('Invalid recovery code. Please check and try again.');
+            }
+        }
+
+        function updateProfileHandleFromHub(val) {
+            const cleanHandle = (val || '').replace(/^@+/, '');
+            appState.profile.handle = cleanHandle || 'yourpage';
+            const createHandleInput = document.getElementById('profile-handle');
+            if (createHandleInput && document.activeElement !== createHandleInput) {
+                createHandleInput.value = appState.profile.handle;
+            }
+            saveState();
+        }
+
+        function updateProfileField(field, val) {
+            if (field === 'handle') {
+                const clean = (val || '').replace(/^@+/, '');
+                appState.profile.handle = clean || 'yourpage';
+                const hubHandleInput = document.getElementById('hub-profile-handle-input');
+                if (hubHandleInput && document.activeElement !== hubHandleInput) {
+                    hubHandleInput.value = appState.profile.handle;
+                }
+            } else {
+                appState.profile[field] = val;
+            }
+            saveState();
+        }
+
+        function syncProfileInputs() {
+            const handle = (appState.profile.handle || 'yourpage').replace(/^@+/, '');
+            const hubInput = document.getElementById('hub-profile-handle-input');
+            const createInput = document.getElementById('profile-handle');
+            const bioInput = document.getElementById('profile-bio');
+            if (hubInput && document.activeElement !== hubInput) hubInput.value = handle;
+            if (createInput && document.activeElement !== createInput) createInput.value = handle;
+            if (bioInput && document.activeElement !== bioInput) bioInput.value = appState.profile.bio || '';
+            updateRecoveryCodeField();
+        }
+
+        function updateAvatarPreview() {
+            const avatar = appState.profile.avatar;
+            const navAvatar = document.getElementById('nav-user-avatar');
+            const hubAvatar = document.getElementById('hub-user-avatar');
+            const editorAvatar = document.getElementById('avatar-preview-box');
+            const removeBtn = document.getElementById('remove-photo-btn');
+
+            if (avatar) {
+                const safeSrc = escapeHtml(avatar);
+                if (navAvatar) navAvatar.innerHTML = `<img src="${safeSrc}" alt="Profile" class="w-full h-full object-cover">`;
+                if (hubAvatar) hubAvatar.innerHTML = `<img src="${safeSrc}" alt="Profile" class="w-full h-full object-cover">`;
+                if (editorAvatar) editorAvatar.innerHTML = `<img src="${safeSrc}" alt="Profile" class="w-full h-full object-cover">`;
+                if (removeBtn) removeBtn.classList.remove('hidden');
+            } else {
+                const smallSilhouette = `<svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path></svg>`;
+                const largeSilhouette = `<svg class="w-9 h-9 text-slate-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path></svg>`;
+                if (navAvatar) navAvatar.innerHTML = smallSilhouette;
+                if (hubAvatar) hubAvatar.innerHTML = largeSilhouette;
+                if (editorAvatar) editorAvatar.innerHTML = largeSilhouette;
+                if (removeBtn) removeBtn.classList.add('hidden');
+            }
+        }
+
+        function compressImageFile(file, maxDim = 200, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleProfileAvatarUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageFile(file, 160, 0.78);
+                appState.profile.avatar = dataUrl;
+                saveState();
+                updateAvatarPreview();
+                showToast('Profile photo updated & saved!');
+            } catch (e) {
+                showToast('Could not process image');
+            }
+            event.target.value = '';
+        }
+
+        function removeProfileAvatar() {
+            appState.profile.avatar = '';
+            saveState();
+            updateAvatarPreview();
+            showToast('Profile photo removed');
+        }
+
+        function renderThemeSelector() {
+            const container = document.getElementById('theme-selector');
+            if (!container) return;
+            container.innerHTML = Object.entries(THEMES).map(([key, theme]) => {
+                const active = appState.profile.theme === key;
+                return `
+                    <button type="button" onclick="setProfileTheme('${key}')"
+                        class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${active ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900' : 'border-slate-200 hover:bg-slate-50'}">
+                        <span class="w-5 h-5 rounded-full ${theme.bg} shrink-0"></span>
+                        <span class="text-xs font-semibold text-slate-800">${theme.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setProfileTheme(themeKey) {
+            if (!THEMES[themeKey]) return;
+            appState.profile.theme = themeKey;
+            saveState();
+            renderThemeSelector();
+            renderDirectory();
+            showToast('Theme updated');
+        }
+
+        // View Navigation
+        function hideAllViews() {
+            document.getElementById('view-live').classList.add('hidden');
+            document.getElementById('view-user-hub').classList.add('hidden');
+            document.getElementById('view-create').classList.add('hidden');
+            document.getElementById('view-privacy').classList.add('hidden');
+            document.getElementById('view-terms').classList.add('hidden');
+        }
+
+        function showLivePage() {
+            hideAllViews();
+            document.getElementById('view-live').classList.remove('hidden');
+            document.getElementById('nav-back-btn').classList.add('hidden');
+            renderDirectory();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function openUserHub(defaultTab) {
+            if (defaultTab) activeUserHubTab = defaultTab;
+            hideAllViews();
+            document.getElementById('view-user-hub').classList.remove('hidden');
+            document.getElementById('nav-back-btn').classList.add('hidden');
+            syncProfileInputs();
+            updateAvatarPreview();
+            renderUserHub();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openCreatePage() {
+            hideAllViews();
+            document.getElementById('view-create').classList.remove('hidden');
+            document.getElementById('nav-back-btn').classList.remove('hidden');
+            syncProfileInputs();
+            updateAvatarPreview();
+            renderThemeSelector();
+            renderEditorItems();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openLegalPage(type) {
+            hideAllViews();
+            const targetId = type === 'terms' ? 'view-terms' : 'view-privacy';
+            document.getElementById(targetId).classList.remove('hidden');
+            document.getElementById('nav-back-btn').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Filters & Search
+        function toggleFiltersPanel(forceState) {
+            const modal = document.getElementById('filters-modal');
+            if (!modal) return;
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : modal.classList.contains('hidden');
+            if (shouldOpen) {
+                renderCategoryTabs();
+                modal.classList.remove('hidden');
+                refreshIcons();
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            if (!container) return;
+            container.innerHTML = Object.entries(CATEGORIES).map(([key, cat]) => {
+                const count = key === 'all'
+                    ? appState.items.length
+                    : appState.items.filter(i => i.category === key).length;
+                const isActive = activeCategory === key;
+                return `
+                    <button type="button" onclick="setDirectoryCategory('${key}')"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${isActive ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                        <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+                        <span>${cat.label}</span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        function setDirectoryCategory(catKey) {
+            activeCategory = catKey;
+            renderCategoryTabs();
+            updateFilterBadge();
+            renderDirectory();
+        }
+
+        function setDirectoryStatusFilter(status) {
+            activeStatusFilter = status;
+            const allBtn = document.getElementById('filter-status-all');
+            const promoBtn = document.getElementById('filter-status-promo');
+            if (allBtn && promoBtn) {
+                if (status === 'all') {
+                    allBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition';
+                    promoBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                } else {
+                    promoBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition';
+                    allBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                }
+            }
+            updateFilterBadge();
+            renderDirectory();
+        }
+
+        function setDirectorySort(sortVal) {
+            activeSort = sortVal;
+            updateFilterBadge();
+            renderDirectory();
+        }
+
+        function handleDirectorySearch(query) {
+            searchQuery = (query || '').trim().toLowerCase();
+            renderDirectory();
+        }
+
+        function resetDirectoryFilters() {
+            activeCategory = 'all';
+            activeStatusFilter = 'all';
+            activeSort = 'popular';
+            searchQuery = '';
+            const searchInput = document.getElementById('directory-search');
+            const sortSelect = document.getElementById('directory-sort');
+            if (searchInput) searchInput.value = '';
+            if (sortSelect) sortSelect.value = 'popular';
+            setDirectoryStatusFilter('all');
+            renderCategoryTabs();
+            updateFilterBadge();
+            renderDirectory();
+            showToast('Filters reset');
+        }
+
+        function updateFilterBadge() {
+            const badge = document.getElementById('active-filters-badge');
+            if (!badge) return;
+            let count = 0;
+            if (activeCategory !== 'all') count++;
+            if (activeStatusFilter !== 'all') count++;
+            if (activeSort !== 'popular') count++;
+            if (count > 0) {
+                badge.textContent = String(count);
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // Card Rendering & Interactions (Like, Save, Backend View Tracking)
+        function isUserOwnedItem(item) {
+            if (!item) return false;
+            if (String(item.id || '').startsWith('live-comm-')) return false;
+            return item.ownerId === currentSessionOwnerId || !item.ownerId;
+        }
+
+        function getCategoryDisplay(item) {
+            const cat = CATEGORIES[item.category] || CATEGORIES.others;
+            const label = (item.category === 'others' && item.customCategory)
+                ? item.customCategory
+                : cat.label;
+            return { label, icon: cat.icon, color: cat.color };
+        }
+
+        function buildCardHtml(item, showOwnerActions = false) {
+            const catInfo = getCategoryDisplay(item);
+            const theme = THEMES[appState.profile.theme] || THEMES.indigo;
+            const isLiked = (appState.likedIds || []).includes(item.id);
+            const isSaved = (appState.savedIds || []).includes(item.id);
+            const likeCount = Number(item.likes || 0);
+            const hasUrl = Boolean((item.url || '').trim());
+
+            const mediaHtml = item.image
+                ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover">`
+                : `<i data-lucide="${catInfo.icon}" class="w-5 h-5 text-indigo-600"></i>`;
+
+            const actionBtnHtml = hasUrl
+                ? `<button type="button" onclick="handleItemAction('${escapeHtml(item.id)}')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold ${theme.btn} shadow-xs transition">
+                        <span>Visit</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                   </button>`
+                : `<button type="button" onclick="handleItemAction('${escapeHtml(item.id)}')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition">
+                        <span>View Info</span>
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                   </button>`;
+
+            const ownerControlsHtml = showOwnerActions
+                ? `<div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="openItemModal('${escapeHtml(item.id)}')" class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                            <i data-lucide="pencil" class="w-3 h-3"></i> Edit
+                        </button>
+                        <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')" class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i> Delete
+                        </button>
+                   </div>`
+                : '';
+
+            return `
+                <article class="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4 card-hover">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center overflow-hidden shrink-0">
+                                    ${mediaHtml}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${catInfo.color}">
+                                        ${escapeHtml(catInfo.label)}
+                                    </span>
+                                    <h3 class="text-base font-bold text-slate-900 truncate mt-1" title="${escapeHtml(item.title)}">
+                                        ${escapeHtml(item.title)}
+                                    </h3>
+                                </div>
+                            </div>
+                            ${item.badge ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">${escapeHtml(item.badge)}</span>` : ''}
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                            ${escapeHtml(item.description)}
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="toggleLikeItem('${escapeHtml(item.id)}')"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${isLiked ? 'bg-rose-50 border-rose-200 text-rose-600' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}"
+                                    title="Like this list">
+                                    <i data-lucide="heart" class="w-3.5 h-3.5 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}"></i>
+                                    <span>${likeCount}</span>
+                                </button>
+                                <button type="button" onclick="toggleSaveItem('${escapeHtml(item.id)}')"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${isSaved ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}"
+                                    title="${isSaved ? 'Saved' : 'Save list'}">
+                                    <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-indigo-600 text-indigo-600' : ''}"></i>
+                                    <span>${isSaved ? 'Saved' : 'Save'}</span>
+                                </button>
+                            </div>
+                            ${actionBtnHtml}
+                        </div>
+                        ${ownerControlsHtml}
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderDirectory() {
+            const grid = document.getElementById('directory-grid');
+            const empty = document.getElementById('directory-empty');
+            if (!grid || !empty) return;
+
+            let filtered = appState.items.filter(item => {
+                if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+                if (activeStatusFilter === 'promo' && !(item.badge || '').trim()) return false;
+                if (searchQuery) {
+                    const hay = `${item.title} ${item.description} ${item.badge || ''} ${item.customCategory || ''} ${CATEGORIES[item.category]?.label || ''} ${item.url || ''}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (activeSort === 'popular') {
+                filtered.sort((a, b) => (Number(b.clicks || 0) + Number(b.likes || 0) * 2) - (Number(a.clicks || 0) + Number(a.likes || 0) * 2));
+            } else if (activeSort === 'newest') {
+                filtered.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+            } else if (activeSort === 'az') {
+                filtered.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                grid.innerHTML = filtered.map(item => buildCardHtml(item, false)).join('');
+            }
+            refreshIcons();
+        }
+
+        function toggleLikeItem(itemId) {
+            const item = appState.items.find(i => i.id === itemId);
+            if (!item) return;
+            const likedSet = new Set(appState.likedIds || []);
+            if (likedSet.has(itemId)) {
+                likedSet.delete(itemId);
+                item.likes = Math.max(0, Number(item.likes || 1) - 1);
+            } else {
+                likedSet.add(itemId);
+                item.likes = Number(item.likes || 0) + 1;
+            }
+            appState.likedIds = Array.from(likedSet);
+            saveState();
+            renderDirectory();
+            renderUserHub();
+        }
+
+        function toggleSaveItem(itemId) {
+            const savedSet = new Set(appState.savedIds || []);
+            if (savedSet.has(itemId)) {
+                savedSet.delete(itemId);
+                showToast('Removed from Saved Lists');
+            } else {
+                savedSet.add(itemId);
+                showToast('Saved to Your-Page!');
+            }
+            appState.savedIds = Array.from(savedSet);
+            saveState();
+            renderDirectory();
+            renderUserHub();
+        }
+
+        // Silent backend view tracking when user interacts with another user's list
+        function handleItemAction(itemId) {
+            const item = appState.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (!isUserOwnedItem(item)) {
+                item.clicks = Number(item.clicks || 0) + 1;
+                saveState();
+            }
+
+            const cleanUrl = (item.url || '').trim();
+            if (cleanUrl) {
+                const normalizedUrl = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : 'https://' + cleanUrl;
+                pendingExternalUrl = normalizedUrl;
+                const targetEl = document.getElementById('external-link-target');
+                if (targetEl) targetEl.textContent = normalizedUrl;
+                document.getElementById('external-link-modal').classList.remove('hidden');
+                refreshIcons();
+            } else {
+                openInfoModal(item);
+            }
+        }
+
+        function closeExternalLinkModal() {
+            pendingExternalUrl = '';
+            document.getElementById('external-link-modal').classList.add('hidden');
+        }
+
+        function confirmExternalLink() {
+            if (pendingExternalUrl) {
+                window.open(pendingExternalUrl, '_blank', 'noopener,noreferrer');
+            }
+            closeExternalLinkModal();
+        }
+
+        function openInfoModal(item) {
+            const catInfo = getCategoryDisplay(item);
+            document.getElementById('info-modal-category').textContent = catInfo.label;
+            document.getElementById('info-modal-title').textContent = item.title;
+            document.getElementById('info-modal-description').textContent = item.description;
+
+            const badgeEl = document.getElementById('info-modal-badge');
+            if (item.badge) {
+                badgeEl.textContent = item.badge;
+                badgeEl.classList.remove('hidden');
+            } else {
+                badgeEl.classList.add('hidden');
+            }
+
+            const imgEl = document.getElementById('info-modal-image');
+            imgEl.innerHTML = item.image
+                ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover">`
+                : `<i data-lucide="${catInfo.icon}" class="w-6 h-6 text-indigo-600"></i>`;
+
+            document.getElementById('info-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        // User Hub (Saved, Liked, My Lists)
+        function setUserHubTab(tab) {
+            activeUserHubTab = tab;
+            renderUserHub();
+        }
+
+        function renderUserHub() {
+            const savedList = appState.items.filter(i => (appState.savedIds || []).includes(i.id));
+            const likedList = appState.items.filter(i => (appState.likedIds || []).includes(i.id));
+            const myList = appState.items.filter(i => isUserOwnedItem(i));
+
+            const navSavedEl = document.getElementById('nav-saved-count');
+            const navLikedEl = document.getElementById('nav-liked-count');
+            if (navSavedEl) navSavedEl.textContent = String(savedList.length);
+            if (navLikedEl) navLikedEl.textContent = String(likedList.length);
+
+            const savedCountEl = document.getElementById('hub-saved-count');
+            const likedCountEl = document.getElementById('hub-liked-count');
+            const mineCountEl = document.getElementById('hub-mine-count');
+            if (savedCountEl) savedCountEl.textContent = String(savedList.length);
+            if (likedCountEl) likedCountEl.textContent = String(likedList.length);
+            if (mineCountEl) mineCountEl.textContent = String(myList.length);
+
+            ['saved', 'liked', 'mine'].forEach(tabKey => {
+                const btn = document.getElementById(`hub-tab-${tabKey}`);
+                const countBadge = document.getElementById(`hub-${tabKey}-count`);
+                if (!btn || !countBadge) return;
+                if (activeUserHubTab === tabKey) {
+                    btn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white transition';
+                    countBadge.className = 'px-1.5 py-0.5 rounded-full text-[11px] bg-white/20 text-white';
+                } else {
+                    btn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition';
+                    countBadge.className = 'px-1.5 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-700';
+                }
+            });
+
+            const grid = document.getElementById('user-hub-grid');
+            const empty = document.getElementById('user-hub-empty');
+            const emptyTitle = document.getElementById('user-hub-empty-title');
+            const emptyDesc = document.getElementById('user-hub-empty-desc');
+            if (!grid || !empty) return;
+
+            let activeItems = savedList;
+            let isMine = false;
+            if (activeUserHubTab === 'liked') {
+                activeItems = likedList;
+                if (emptyTitle) emptyTitle.textContent = 'No liked lists yet';
+                if (emptyDesc) emptyDesc.textContent = 'Tap the heart button on any list in the live directory to see it here.';
+            } else if (activeUserHubTab === 'mine') {
+                activeItems = myList;
+                isMine = true;
+                if (emptyTitle) emptyTitle.textContent = 'You haven’t created any lists yet';
+                if (emptyDesc) emptyDesc.textContent = 'Click "Create New List" above to publish your first web/app, business, or affiliate listing.';
+            } else {
+                if (emptyTitle) emptyTitle.textContent = 'No saved lists yet';
+                if (emptyDesc) emptyDesc.textContent = 'Tap Save on any list in the live directory to bookmark it here.';
+            }
+
+            if (activeItems.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                grid.innerHTML = activeItems.map(item => buildCardHtml(item, isMine)).join('');
+            }
+            refreshIcons();
+        }
+
+        // Editor / Create Items Management
+        function renderEditorItems() {
+            const listEl = document.getElementById('editor-items-list');
+            const countEl = document.getElementById('editor-item-count');
+            if (!listEl) return;
+
+            const userItems = appState.items.filter(i => isUserOwnedItem(i));
+            if (countEl) countEl.textContent = String(userItems.length);
+
+            if (userItems.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-2xl space-y-2.5">
+                        <p class="text-sm font-bold text-slate-800">No items added yet</p>
+                        <p class="text-xs text-slate-500">Click "+ Add to Your List" to publish your first entry.</p>
+                        <button type="button" onclick="openItemModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Entry
+                        </button>
+                    </div>
+                `;
+                refreshIcons();
+                return;
+            }
+
+            listEl.innerHTML = userItems.map(item => {
+                const catInfo = getCategoryDisplay(item);
+                const thumb = item.image
+                    ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover">`
+                    : `<i data-lucide="${catInfo.icon}" class="w-4 h-4 text-indigo-600"></i>`;
+
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                                ${thumb}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h4>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${catInfo.color} shrink-0">${escapeHtml(catInfo.label)}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(item.description)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openItemModal('${escapeHtml(item.id)}')" class="p-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Edit">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')" class="p-2 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        function openItemModal(editId = '') {
+            const modal = document.getElementById('item-modal');
+            const titleEl = document.getElementById('item-modal-title');
+            const idInput = document.getElementById('item-id');
+            const catInput = document.getElementById('item-category');
+            const customCatInput = document.getElementById('item-custom-category');
+            const badgeInput = document.getElementById('item-badge');
+            const itemTitleInput = document.getElementById('item-title');
+            const urlInput = document.getElementById('item-url');
+            const descInput = document.getElementById('item-description');
+
+            currentUploadedItemImage = '';
+            clearItemImage();
+
+            if (editId) {
+                const existing = appState.items.find(i => i.id === editId);
+                if (existing) {
+                    titleEl.textContent = 'Edit Listing';
+                    idInput.value = existing.id;
+                    catInput.value = existing.category || 'websites';
+                    customCatInput.value = existing.customCategory || '';
+                    badgeInput.value = existing.badge || '';
+                    itemTitleInput.value = existing.title || '';
+                    urlInput.value = existing.url || '';
+                    descInput.value = existing.description || '';
+                    if (existing.image) {
+                        currentUploadedItemImage = existing.image;
+                        setItemImagePreview(existing.image);
+                    }
+                }
+            } else {
+                titleEl.textContent = 'Add New Item to Your-Page';
+                idInput.value = '';
+                catInput.value = 'websites';
+                customCatInput.value = '';
+                badgeInput.value = '';
+                itemTitleInput.value = '';
+                urlInput.value = '';
+                descInput.value = '';
+            }
+
+            toggleCustomCategoryField();
+            modal.classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeItemModal() {
+            document.getElementById('item-modal').classList.add('hidden');
+        }
+
+        function toggleCustomCategoryField() {
+            const cat = document.getElementById('item-category').value;
+            const wrapper = document.getElementById('custom-category-wrapper');
+            const customInput = document.getElementById('item-custom-category');
+            if (cat === 'others') {
+                wrapper.classList.remove('hidden');
+                customInput.required = true;
+            } else {
+                wrapper.classList.add('hidden');
+                customInput.required = false;
+            }
+        }
+
+        function setItemImagePreview(src) {
+            const preview = document.getElementById('item-image-preview');
+            const clearBtn = document.getElementById('item-image-clear');
+            if (preview) preview.innerHTML = `<img src="${escapeHtml(src)}" alt="Preview" class="w-full h-full object-cover">`;
+            if (clearBtn) clearBtn.classList.remove('hidden');
+        }
+
+        function clearItemImage() {
+            currentUploadedItemImage = '';
+            const input = document.getElementById('item-image-input');
+            const preview = document.getElementById('item-image-preview');
+            const clearBtn = document.getElementById('item-image-clear');
+            if (input) input.value = '';
+            if (preview) preview.innerHTML = `<i data-lucide="image" class="w-6 h-6"></i>`;
+            if (clearBtn) clearBtn.classList.add('hidden');
+            refreshIcons();
+        }
+
+        async function handleItemImageUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageFile(file, 220, 0.8);
+                currentUploadedItemImage = dataUrl;
+                setItemImagePreview(dataUrl);
+            } catch (e) {
+                showToast('Could not load image');
+            }
+        }
+
+        function saveItemForm(event) {
+            event.preventDefault();
+            const editId = document.getElementById('item-id').value;
+            const category = document.getElementById('item-category').value;
+            const customCategory = document.getElementById('item-custom-category').value.trim();
+            const badge = document.getElementById('item-badge').value.trim();
+            const title = document.getElementById('item-title').value.trim();
+            const url = document.getElementById('item-url').value.trim();
+            const description = document.getElementById('item-description').value.trim();
+
+            if (!title || !description) return;
+
+            if (editId) {
+                const idx = appState.items.findIndex(i => i.id === editId);
+                if (idx !== -1) {
+                    appState.items[idx] = {
+                        ...appState.items[idx],
+                        category,
+                        customCategory: category === 'others' ? customCategory : '',
+                        badge,
+                        title,
+                        url,
+                        description,
+                        image: currentUploadedItemImage
+                    };
+                }
+                showToast('Entry updated & saved!');
+            } else {
+                const newItem = {
+                    id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    ownerId: currentSessionOwnerId,
+                    category,
+                    customCategory: category === 'others' ? customCategory : '',
+                    badge,
+                    title,
+                    url,
+                    description,
+                    image: currentUploadedItemImage,
+                    clicks: 0,
+                    likes: 0,
+                    createdAt: Date.now()
+                };
+                appState.items.unshift(newItem);
+                showToast('Added to Your-Page!');
+            }
+
+            saveState();
+            closeItemModal();
+            renderCategoryTabs();
+            renderDirectory();
+            renderEditorItems();
+            renderUserHub();
+        }
+
+        function deleteItem(itemId) {
+            appState.items = appState.items.filter(i => i.id !== itemId);
+            appState.likedIds = (appState.likedIds || []).filter(id => id !== itemId);
+            appState.savedIds = (appState.savedIds || []).filter(id => id !== itemId);
+            saveState();
+            renderCategoryTabs();
+            renderDirectory();
+            renderEditorItems();
+            renderUserHub();
+            showToast('Entry deleted');
+        }
+
+        // JSON File Backup & Restore
         function exportBackupFile() {
-            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `your-page-backup-${new Date().toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
-            showToast('Backup file downloaded!');
+            try {
+                const dataStr = JSON.stringify(appState, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `your-page-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Backup file downloaded!');
+            } catch (e) {
+                showToast('Backup export failed');
+            }
         }
 
         function importBackupFile(event) {
-            const file = event.target.files && event.target.files[0];
+            const file = event.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = (ev) => {
                 try {
-                    const parsed = JSON.parse(e.target.result);
+                    const parsed = JSON.parse(ev.target.result);
                     appState = sanitizeLoadedState(parsed);
                     saveState();
-                    populateProfileInputs();
+                    syncProfileInputs();
+                    updateAvatarPreview();
                     renderThemeSelector();
-                    renderEditorItems();
+                    renderCategoryTabs();
                     renderDirectory();
+                    renderEditorItems();
+                    renderUserHub();
                     showToast('Backup restored successfully!');
                 } catch (err) {
                     showToast('Invalid backup file');
@@ -628,620 +1790,14 @@
             event.target.value = '';
         }
 
-        // ==========================================
-        // VIEW NAVIGATION (LIVE, CREATE, PRIVACY, TERMS)
-        // ==========================================
-        function hideAllMainViews() {
-            ['live-page-view', 'create-section', 'privacy-page-view', 'terms-page-view'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.classList.add('hidden');
-            });
-        }
-
-        function showLivePage(category = null) {
-            hideAllMainViews();
-            const liveView = document.getElementById('live-page-view');
-            if (liveView) liveView.classList.remove('hidden');
-
-            if (category) {
-                activeCategory = category;
-            }
-            renderDirectory();
-            updateActiveFiltersBadge();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function openCreatePage() {
-            hideAllMainViews();
-            const createView = document.getElementById('create-section');
-            if (createView) createView.classList.remove('hidden');
-
-            populateProfileInputs();
-            renderThemeSelector();
-            renderEditorItems();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function openLegalPage(type) {
-            hideAllMainViews();
-            const targetId = type === 'privacy' ? 'privacy-page-view' : 'terms-page-view';
-            const targetEl = document.getElementById(targetId);
-            if (targetEl) targetEl.classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // ==========================================
-        // FILTERS, SEARCH & MY LISTS CONTROLS
-        // ==========================================
-        function toggleFiltersPanel() {
-            const panel = document.getElementById('filters-panel');
-            if (!panel) return;
-            filtersOpen = !filtersOpen;
-            if (filtersOpen) {
-                panel.classList.remove('hidden');
-                panel.classList.add('flex');
-                renderCategoryTabs();
-            } else {
-                panel.classList.add('hidden');
-                panel.classList.remove('flex');
-            }
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function toggleMyListsOnly() {
-            myListsOnly = !myListsOnly;
-            const btn = document.getElementById('my-lists-toggle-btn');
-            const badge = document.getElementById('my-lists-count-badge');
-            if (btn && badge) {
-                if (myListsOnly) {
-                    btn.classList.remove('bg-white', 'text-slate-800', 'border-slate-200');
-                    btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
-                    badge.classList.remove('bg-slate-100', 'text-slate-700');
-                    badge.classList.add('bg-white/20', 'text-white');
-                } else {
-                    btn.classList.add('bg-white', 'text-slate-800', 'border-slate-200');
-                    btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
-                    badge.classList.add('bg-slate-100', 'text-slate-700');
-                    badge.classList.remove('bg-white/20', 'text-white');
-                }
-            }
-            renderDirectory();
-        }
-
-        function handleDirectorySearch(val) {
-            searchQuery = val.trim().toLowerCase();
-            const clearBtn = document.getElementById('clear-search-btn');
-            if (clearBtn) {
-                clearBtn.classList.toggle('hidden', !searchQuery);
-            }
-            renderDirectory();
-        }
-
-        function clearSearchQuery() {
-            const input = document.getElementById('directory-search-input');
-            if (input) input.value = '';
-            handleDirectorySearch('');
-        }
-
-        function setDirectoryCategory(catId) {
-            activeCategory = catId;
-            renderCategoryTabs();
-            updateActiveFiltersBadge();
-            renderDirectory();
-        }
-
-        function setDirectoryStatusFilter(val) {
-            activeStatusFilter = val;
-            updateActiveFiltersBadge();
-            renderDirectory();
-        }
-
-        function setDirectorySort(val) {
-            activeSort = val;
-            updateActiveFiltersBadge();
-            renderDirectory();
-        }
-
-        function resetDirectoryFilters() {
-            activeCategory = 'All';
-            activeStatusFilter = 'all';
-            activeSort = 'popular';
-            const statusSel = document.getElementById('filter-status-select');
-            const sortSel = document.getElementById('filter-sort-select');
-            if (statusSel) statusSel.value = 'all';
-            if (sortSel) sortSel.value = 'popular';
-            renderCategoryTabs();
-            updateActiveFiltersBadge();
-            renderDirectory();
-            showToast('Filters reset');
-        }
-
-        function updateActiveFiltersBadge() {
-            let count = 0;
-            if (activeCategory !== 'All') count++;
-            if (activeStatusFilter !== 'all') count++;
-            if (activeSort !== 'popular') count++;
-            const badge = document.getElementById('active-filters-badge');
-            if (badge) {
-                badge.textContent = count;
-                badge.classList.toggle('hidden', count === 0);
-            }
-        }
-
-        function renderCategoryTabs() {
-            const container = document.getElementById('directory-category-tabs');
-            if (!container) return;
-
-            container.innerHTML = CATEGORIES.map(cat => {
-                const count = cat.id === 'All'
-                    ? appState.items.length
-                    : appState.items.filter(i => i.category === cat.id).length;
-                const isActive = activeCategory === cat.id;
-                return `
-                    <button type="button" onclick="setDirectoryCategory('${cat.id}')"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
-                            isActive
-                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                        }">
-                        <span>${escapeHtml(cat.label)}</span>
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${count}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        // ==========================================
-        // LIVE DIRECTORY RENDERING
-        // ==========================================
-        function renderDirectory() {
-            const container = document.getElementById('full-directory-content');
-            if (!container) return;
-
-            // Update My Lists counter badge
-            const myCount = appState.items.filter(i => i.isUserCreated).length;
-            const myBadge = document.getElementById('my-lists-count-badge');
-            if (myBadge) myBadge.textContent = myCount;
-
-            // Filter items
-            let filtered = appState.items.filter(item => {
-                if (myListsOnly && !item.isUserCreated) return false;
-                if (activeCategory !== 'All' && item.category !== activeCategory) return false;
-                if (activeStatusFilter === 'deals' && (!item.price || !item.price.trim())) return false;
-                if (searchQuery) {
-                    const haystack = [
-                        item.title,
-                        item.description,
-                        item.category,
-                        item.customCategory,
-                        item.price,
-                        item.url
-                    ].join(' ').toLowerCase();
-                    if (!haystack.includes(searchQuery)) return false;
-                }
-                return true;
-            });
-
-            // Sort items
-            if (activeSort === 'popular') {
-                filtered.sort((a, b) => (b.clicks || 0) - (a.clicks || 0));
-            } else if (activeSort === 'az') {
-                filtered.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
-            }
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center max-w-md mx-auto my-6 shadow-sm">
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
-                            <i data-lucide="folder-open" class="w-6 h-6"></i>
-                        </div>
-                        <h3 class="text-base font-bold text-slate-900">No matching lists found</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                            ${myListsOnly ? "You haven't created any entries yet, or none match your search." : "Try adjusting your search or filters, or create a new entry."}
-                        </p>
-                        <div class="mt-4 flex items-center justify-center gap-2">
-                            ${myListsOnly ? `<button type="button" onclick="toggleMyListsOnly()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800">Show All Lists</button>` : ''}
-                            <button type="button" onclick="openCreatePage()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">+ Create Entry</button>
-                        </div>
-                    </div>
-                `;
-                if (window.lucide) lucide.createIcons();
-                return;
-            }
-
-            container.innerHTML = `
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                    ${filtered.map(item => renderDirectoryCard(item)).join('')}
-                </div>
-            `;
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function renderDirectoryCard(item) {
-            const catMeta = CATEGORIES.find(c => c.id === item.category) || CATEGORIES[1];
-            const displayCategory = item.category === 'Others' && item.customCategory
-                ? item.customCategory
-                : catMeta.label;
-            const hasUrl = item.url && item.url.trim().length > 0;
-
-            const mediaHtml = item.image
-                ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0">`
-                : `<div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 border border-slate-200/70">
-                       <i data-lucide="${catMeta.icon}" class="w-5 h-5 text-indigo-600"></i>
-                   </div>`;
-
-            return `
-                <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-indigo-200 transition flex flex-col justify-between gap-4">
-                    <div class="space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                ${mediaHtml}
-                                <div class="min-w-0">
-                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${catMeta.badge}">
-                                            ${escapeHtml(displayCategory)}
-                                        </span>
-                                        ${item.isUserCreated ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600 text-white">Yours</span>` : ''}
-                                    </div>
-                                    <h3 class="font-bold text-base text-slate-900 truncate">${escapeHtml(item.title)}</h3>
-                                </div>
-                            </div>
-                        </div>
-
-                        <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
-                            ${escapeHtml(item.description || 'No description provided.')}
-                        </p>
-                    </div>
-
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            ${item.price ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">${escapeHtml(item.price)}</span>` : ''}
-                            <span class="inline-flex items-center gap-1 text-xs text-slate-400 font-medium" title="Views">
-                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                ${item.clicks || 0}
-                            </span>
-                        </div>
-
-                        ${hasUrl ? `
-                            <button type="button" onclick="confirmExternalLink('${item.id}', '${escapeHtml(item.url)}')"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition shadow-xs">
-                                <span>Visit</span>
-                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                            </button>
-                        ` : `
-                            <button type="button" onclick="trackItemClick('${item.id}')"
-                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                                <span>View Info</span>
-                            </button>
-                        `}
-                    </div>
-                </article>
-            `;
-        }
-
-        function confirmExternalLink(itemId, url) {
-            pendingExternalLink = { id: itemId, url: url };
-            const urlBox = document.getElementById('confirm-target-url');
-            const modal = document.getElementById('link-confirm-modal');
-            if (urlBox) urlBox.textContent = url;
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function closeLinkConfirmModal() {
-            const modal = document.getElementById('link-confirm-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-            pendingExternalLink = { id: null, url: '' };
-        }
-
-        function proceedToExternalLink() {
-            const { id, url } = pendingExternalLink;
-            closeLinkConfirmModal();
-            if (id) trackItemClick(id);
-            if (url) {
-                window.open(url, '_blank', 'noopener,noreferrer');
-            }
-        }
-
-        function trackItemClick(itemId) {
-            const item = appState.items.find(i => i.id === itemId);
-            if (item) {
-                item.clicks = (item.clicks || 0) + 1;
-                saveState();
-                renderDirectory();
-            }
-        }
-
-        // ==========================================
-        // CREATE & CUSTOMIZE PAGE LOGIC
-        // ==========================================
-        function populateProfileInputs() {
-            const handleInput = document.getElementById('profile-handle');
-            const avatarInput = document.getElementById('profile-avatar');
-            const bioInput = document.getElementById('profile-bio');
-            if (handleInput) handleInput.value = appState.profile.handle || '';
-            if (avatarInput) avatarInput.value = appState.profile.avatar || '';
-            if (bioInput) bioInput.value = appState.profile.bio || '';
-            updateAvatarPreview();
-        }
-
-        function updateProfile(field, value) {
-            appState.profile[field] = value;
-            saveState();
-            if (field === 'avatar') updateAvatarPreview();
-        }
-
-        function updateAvatarPreview() {
-            const preview = document.getElementById('profile-avatar-preview');
-            if (!preview) return;
-            const av = (appState.profile.avatar || '').trim();
-            if (av.startsWith('data:image') || av.startsWith('http://') || av.startsWith('https://')) {
-                preview.innerHTML = `<img src="${escapeHtml(av)}" alt="Avatar" class="w-full h-full object-cover">`;
-            } else if (av) {
-                preview.textContent = av.slice(0, 2);
-            } else {
-                preview.textContent = 'YP';
-            }
-        }
-
-        function handleProfileAvatarUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            compressImageFile(file, 200, (dataUrl) => {
-                appState.profile.avatar = dataUrl;
-                const avatarInput = document.getElementById('profile-avatar');
-                if (avatarInput) avatarInput.value = 'Uploaded image';
-                saveState();
-                updateAvatarPreview();
-                showToast('Profile photo updated!');
-            });
-        }
-
-        function renderThemeSelector() {
-            const container = document.getElementById('theme-selector');
-            if (!container) return;
-            container.innerHTML = Object.entries(THEMES).map(([key, theme]) => {
-                const isSelected = appState.profile.theme === key;
-                return `
-                    <button type="button" onclick="selectTheme('${key}')"
-                        class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition ${
-                            isSelected ? 'border-indigo-600 bg-indigo-50 text-indigo-800' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                        }">
-                        <span class="w-3.5 h-3.5 rounded-full ${theme.swatch}"></span>
-                        <span>${theme.name}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectTheme(themeKey) {
-            appState.profile.theme = themeKey;
-            saveState();
-            renderThemeSelector();
-            showToast(`Theme changed to ${THEMES[themeKey].name}`);
-        }
-
-        function renderEditorItems() {
-            const container = document.getElementById('editor-items-list');
-            const countSpan = document.getElementById('editor-item-count');
-            const userItems = appState.items.filter(i => i.isUserCreated);
-
-            if (countSpan) countSpan.textContent = userItems.length;
-            if (!container) return;
-
-            if (userItems.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-8 px-4 border border-dashed border-slate-200 rounded-xl bg-slate-50/70">
-                        <p class="text-sm font-semibold text-slate-700">You haven't added any items yet</p>
-                        <p class="text-xs text-slate-500 mt-1">Click "+ Add to Your List" above to publish your first web/app, business, work, or affiliate link.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = userItems.map(item => {
-                const catLabel = item.category === 'Others' && item.customCategory
-                    ? item.customCategory
-                    : (item.category === 'Website' ? 'Web/App' : item.category);
-                return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            ${item.image
-                                ? `<img src="${escapeHtml(item.image)}" alt="" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0">`
-                                : `<div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 font-bold text-sm">${escapeHtml((item.title || 'Y')[0].toUpperCase())}</div>`
-                            }
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <h4 class="font-bold text-sm text-slate-900 truncate">${escapeHtml(item.title)}</h4>
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200/70 text-slate-700 shrink-0">${escapeHtml(catLabel)}</span>
-                                </div>
-                                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(item.description || item.url || 'Saved item')}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                            <span class="text-xs text-slate-400 mr-1">${item.clicks || 0} views</span>
-                            <button type="button" onclick="openItemModal('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Edit</button>
-                            <button type="button" onclick="deleteItem('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100">Delete</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // ==========================================
-        // ADD / EDIT MODAL & IMAGE UPLOAD
-        // ==========================================
-        function openItemModal(itemId = null) {
-            const modal = document.getElementById('item-modal');
-            const titleEl = document.getElementById('item-modal-title');
-            const form = document.getElementById('item-form');
-            if (!modal || !form) return;
-
-            form.reset();
-            clearItemImage();
-            toggleCustomCategoryField('Website');
-
-            if (itemId) {
-                const item = appState.items.find(i => i.id === itemId);
-                if (item) {
-                    titleEl.textContent = 'Edit Entry';
-                    document.getElementById('edit-item-id').value = item.id;
-                    document.getElementById('item-title').value = item.title || '';
-                    document.getElementById('item-category').value = item.category || 'Website';
-                    document.getElementById('item-custom-category').value = item.customCategory || '';
-                    document.getElementById('item-price').value = item.price || '';
-                    document.getElementById('item-url').value = item.url || '';
-                    document.getElementById('item-description').value = item.description || '';
-                    toggleCustomCategoryField(item.category || 'Website');
-
-                    if (item.image) {
-                        document.getElementById('item-image-data').value = item.image;
-                        const prevRow = document.getElementById('item-image-preview-row');
-                        const prevImg = document.getElementById('item-image-preview');
-                        if (prevImg) prevImg.src = item.image;
-                        if (prevRow) {
-                            prevRow.classList.remove('hidden');
-                            prevRow.classList.add('flex');
-                        }
-                    }
-                }
-            } else {
-                titleEl.textContent = 'Add New Entry';
-                document.getElementById('edit-item-id').value = '';
-            }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function closeItemModal() {
-            const modal = document.getElementById('item-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        function toggleCustomCategoryField(categoryVal) {
-            const wrapper = document.getElementById('custom-category-wrapper');
-            const input = document.getElementById('item-custom-category');
-            if (!wrapper || !input) return;
-            const isOthers = categoryVal === 'Others';
-            wrapper.classList.toggle('hidden', !isOthers);
-            input.required = isOthers;
-        }
-
-        function handleItemImageUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            compressImageFile(file, 240, (dataUrl) => {
-                document.getElementById('item-image-data').value = dataUrl;
-                const prevRow = document.getElementById('item-image-preview-row');
-                const prevImg = document.getElementById('item-image-preview');
-                if (prevImg) prevImg.src = dataUrl;
-                if (prevRow) {
-                    prevRow.classList.remove('hidden');
-                    prevRow.classList.add('flex');
-                }
-            });
-        }
-
-        function clearItemImage() {
-            const dataInput = document.getElementById('item-image-data');
-            const fileInput = document.getElementById('item-image-file');
-            const prevRow = document.getElementById('item-image-preview-row');
-            if (dataInput) dataInput.value = '';
-            if (fileInput) fileInput.value = '';
-            if (prevRow) {
-                prevRow.classList.add('hidden');
-                prevRow.classList.remove('flex');
-            }
-        }
-
-        function saveItemForm(event) {
-            event.preventDefault();
-            const editId = document.getElementById('edit-item-id').value;
-            const title = document.getElementById('item-title').value.trim();
-            const category = document.getElementById('item-category').value;
-            const customCategory = category === 'Others' ? document.getElementById('item-custom-category').value.trim() : '';
-            const price = document.getElementById('item-price').value.trim();
-            const url = document.getElementById('item-url').value.trim();
-            const description = document.getElementById('item-description').value.trim();
-            const image = document.getElementById('item-image-data').value;
-
-            if (!title) return;
-
-            if (editId) {
-                const idx = appState.items.findIndex(i => i.id === editId);
-                if (idx !== -1) {
-                    appState.items[idx] = {
-                        ...appState.items[idx],
-                        title,
-                        category,
-                        customCategory,
-                        price,
-                        url,
-                        description,
-                        image
-                    };
-                    showToast('Entry updated & saved!');
-                }
-            } else {
-                const newItem = {
-                    id: 'user-' + Date.now(),
-                    image,
-                    title,
-                    description,
-                    url,
-                    category,
-                    customCategory,
-                    price,
-                    clicks: 0,
-                    isUserCreated: true
-                };
-                appState.items.unshift(newItem);
-                showToast('Added to Your-Page!');
-            }
-
-            saveState();
-            closeItemModal();
-            renderEditorItems();
-            renderDirectory();
-        }
-
-        function deleteItem(itemId) {
-            appState.items = appState.items.filter(i => i.id !== itemId);
-            saveState();
-            renderEditorItems();
-            renderDirectory();
-            showToast('Entry removed');
-        }
-
-        // ==========================================
-        // NOTIFY MODAL & UTILITIES
-        // ==========================================
+        // Notify Waitlist Modal
         function openNotifyModal() {
-            const modal = document.getElementById('notify-modal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
+            document.getElementById('notify-modal').classList.remove('hidden');
+            refreshIcons();
         }
 
         function closeNotifyModal() {
-            const modal = document.getElementById('notify-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
+            document.getElementById('notify-modal').classList.add('hidden');
         }
 
         function submitNotifyForm(event) {
@@ -1252,75 +1808,46 @@
             showToast('You are on the Top Lists waitlist!');
         }
 
-        function compressImageFile(file, maxDim, callback) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxDim || h > maxDim) {
-                        if (w > h) {
-                            h = Math.round((h * maxDim) / w);
-                            w = maxDim;
-                        } else {
-                            w = Math.round((w * maxDim) / h);
-                            h = maxDim;
-                        }
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    callback(canvas.toDataURL('image/jpeg', 0.8));
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
+        // Helpers
         function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/'/g, '&#39;');
         }
 
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = 'bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 transition-all duration-300';
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            toast.classList.remove('translate-y-16', 'opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0', 'pointer-events-none');
             }, 2600);
         }
 
-        // ==========================================
-        // BOOTSTRAP APP ON LOAD
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', async () => {
-            // Hydrate from IndexedDB if localStorage was cleared
-            if (!localStorage.getItem(STORAGE_KEY)) {
-                const idbData = await loadFromIndexedDB();
-                if (idbData) {
-                    appState = sanitizeLoadedState(idbData);
-                    saveState();
-                }
-            } else {
-                // Ensure IndexedDB stays synced
-                saveToIndexedDB(appState);
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
             }
+        }
+
+        // Initialize Application
+        window.addEventListener('DOMContentLoaded', () => {
+            syncProfileInputs();
+            updateAvatarPreview();
+            renderThemeSelector();
+            renderCategoryTabs();
             renderDirectory();
-            updateActiveFiltersBadge();
-            if (window.lucide) lucide.createIcons();
+            renderEditorItems();
+            renderUserHub();
+            restoreFromIndexedDB();
+            refreshIcons();
         });
     </script>
 </body>
