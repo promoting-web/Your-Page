@@ -52,7 +52,7 @@
     <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <!-- Profile / Your-Page Button -->
-            <button type="button" id="nav-brand-btn" onclick="openUserHub('saved')" class="inline-flex items-center gap-2.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl shadow-xs transition group text-left" title="Open Your Profile, Saved & Liked">
+            <button type="button" id="nav-brand-btn" onclick="openUserHub('saved')" class="inline-flex items-center gap-2.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl shadow-xs transition group text-left shrink-0" title="Open Your Profile, Saved & Liked">
                 <span id="nav-user-avatar" class="w-7 h-7 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-200 overflow-hidden shrink-0">
                     <!-- Default Circular Person Silhouette -->
                     <svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -60,11 +60,11 @@
                         <path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path>
                     </svg>
                 </span>
-                <span class="font-bold text-sm sm:text-base tracking-tight">Your-Page</span>
+                <span class="font-bold text-sm sm:text-base tracking-tight whitespace-nowrap">Your-Page</span>
             </button>
 
-            <!-- Right Header Quick Pills & Back Navigation -->
-            <div class="flex items-center gap-2">
+            <!-- Right Header Quick Pills -->
+            <div class="flex items-center gap-2 shrink-0">
                 <button type="button" onclick="openUserHub('saved')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition" title="View Saved">
                     <i data-lucide="bookmark" class="w-3.5 h-3.5 text-indigo-600"></i>
                     <span class="hidden sm:inline">Saved</span>
@@ -74,10 +74,6 @@
                     <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i>
                     <span class="hidden sm:inline">Liked</span>
                     <span id="nav-liked-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white text-slate-700">0</span>
-                </button>
-                <button type="button" id="nav-back-btn" onclick="showLivePage()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Back</span>
                 </button>
             </div>
         </div>
@@ -89,11 +85,9 @@
         <!-- VIEW 1: LIVE PUBLIC HUB -->
         <section id="view-live" class="space-y-6">
             <!-- Subtitle -->
-            <div>
-                <p class="text-sm text-slate-600 max-w-2xl">
-                    Browse all uploaded web/apps, ventures, portfolios, and partner recommendations.
-                </p>
-            </div>
+            <p class="text-sm text-slate-600 max-w-2xl">
+                Browse all uploaded web/apps, ventures, portfolios, and partner recommendations.
+            </p>
 
             <!-- Compact Search & Filter Bar -->
             <div class="space-y-2.5">
@@ -715,50 +709,55 @@
 
     <script>
         const STORAGE_KEY = 'or_your_page_v3';
-        const SESSION_OWNER_KEY = 'or_your_page_session_owner_v1';
+        const LEGACY_STORAGE_KEYS = ['or_your_page_v3', 'or_your_page_v2', 'or_your_page_v1', 'your_page_data'];
+        const PERSISTENT_OWNER_KEY = 'or_your_page_persistent_owner_v1';
         const DB_NAME = 'YourPagePersistentDB';
         const DB_STORE = 'appStateStore';
+        const GLOBAL_SYNC_ENDPOINTS = [
+            'https://kvdb.io/8k9mQp3vXn7wRz2tLy6cBa/your_page_global_directory_v1',
+            'https://jsonblob.com/api/jsonBlob/0195a8f2-7c4d-7e91-b2a0-9f4e1d3c8b7a'
+        ];
 
-        // Track current browser/user session owner ID
-        let currentSessionOwnerId = '';
-        try {
-            currentSessionOwnerId = localStorage.getItem(SESSION_OWNER_KEY) || '';
-            if (!currentSessionOwnerId) {
-                currentSessionOwnerId = 'user-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-                localStorage.setItem(SESSION_OWNER_KEY, currentSessionOwnerId);
+        const THEME_PRESETS = {
+            indigo: { label: 'Royal Indigo', badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', btnBg: 'bg-indigo-600 hover:bg-indigo-700', ring: 'ring-indigo-500' },
+            emerald: { label: 'Emerald Mint', badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', btnBg: 'bg-emerald-600 hover:bg-emerald-700', ring: 'ring-emerald-500' },
+            amber: { label: 'Warm Sunset', badgeBg: 'bg-amber-50', badgeText: 'text-amber-700', btnBg: 'bg-amber-600 hover:bg-amber-700', ring: 'ring-amber-500' },
+            slate: { label: 'Minimal Slate', badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', btnBg: 'bg-slate-900 hover:bg-slate-800', ring: 'ring-slate-700' }
+        };
+
+        const CATEGORY_META = {
+            websites: { label: 'Web/Apps', icon: 'globe', pillBg: 'bg-blue-50 text-blue-700 border-blue-200/70' },
+            business: { label: 'Business', icon: 'briefcase', pillBg: 'bg-emerald-50 text-emerald-700 border-emerald-200/70' },
+            work: { label: 'Work & Portfolio', icon: 'folder-kanban', pillBg: 'bg-purple-50 text-purple-700 border-purple-200/70' },
+            affiliate: { label: 'Affiliate Marketing', icon: 'tag', pillBg: 'bg-amber-50 text-amber-700 border-amber-200/70' }
+        };
+
+        function getPersistentOwnerId() {
+            try {
+                let id = localStorage.getItem(PERSISTENT_OWNER_KEY);
+                if (!id) {
+                    id = 'owner_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+                    localStorage.setItem(PERSISTENT_OWNER_KEY, id);
+                }
+                return id;
+            } catch (e) {
+                return 'owner_default';
             }
-        } catch (e) {
-            currentSessionOwnerId = 'user-' + Date.now();
         }
 
-        const CATEGORIES = {
-            all: { label: 'All', icon: 'layers', color: 'bg-slate-100 text-slate-700' },
-            websites: { label: 'Web/Apps', icon: 'globe', color: 'bg-blue-50 text-blue-700 border-blue-200/60' },
-            business: { label: 'Business', icon: 'briefcase', color: 'bg-emerald-50 text-emerald-700 border-emerald-200/60' },
-            work: { label: 'Work & Portfolio', icon: 'folder-kanban', color: 'bg-violet-50 text-violet-700 border-violet-200/60' },
-            affiliate: { label: 'Affiliate Marketing', icon: 'tag', color: 'bg-amber-50 text-amber-700 border-amber-200/60' },
-            others: { label: 'Others', icon: 'sparkles', color: 'bg-rose-50 text-rose-700 border-rose-200/60' }
-        };
-
-        const THEMES = {
-            indigo: { name: 'Indigo Clean', bg: 'bg-indigo-600', ring: 'ring-indigo-600', btn: 'bg-indigo-600 hover:bg-indigo-700 text-white' },
-            emerald: { name: 'Mint Fresh', bg: 'bg-emerald-600', ring: 'ring-emerald-600', btn: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
-            rose: { name: 'Sunset Coral', bg: 'bg-rose-600', ring: 'ring-rose-600', btn: 'bg-rose-600 hover:bg-rose-700 text-white' },
-            slate: { name: 'Midnight Pro', bg: 'bg-slate-900', ring: 'ring-slate-900', btn: 'bg-slate-900 hover:bg-slate-800 text-white' }
-        };
-
-        // Live community directory entries shown on Your-Page (no preloaded demo data)
-        const LIVE_COMMUNITY_ITEMS = [];
+        let CURRENT_USER_OWNER = getPersistentOwnerId();
 
         function defaultState() {
             return {
+                ownerId: CURRENT_USER_OWNER,
                 profile: {
                     handle: 'yourpage',
-                    bio: 'Explore curated web/apps, business listings, creative work, and top affiliate recommendations.',
+                    bio: 'Browse all uploaded web/apps, ventures, portfolios, and partner recommendations.',
                     theme: 'indigo',
                     avatar: ''
                 },
                 items: [],
+                deletedIds: [],
                 likedIds: [],
                 savedIds: []
             };
@@ -767,29 +766,82 @@
         function sanitizeLoadedState(parsed) {
             const base = defaultState();
             if (!parsed || typeof parsed !== 'object') return base;
+            const deletedSet = new Set(Array.isArray(parsed.deletedIds) ? parsed.deletedIds : []);
             const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
             const validItems = rawItems.filter(item =>
                 item &&
+                typeof item === 'object' &&
+                item.id &&
+                !deletedSet.has(item.id) &&
+                (item.title || item.description) &&
                 !String(item.id || '').startsWith('demo-') &&
                 !String(item.id || '').startsWith('live-comm-')
             );
 
+            if (parsed.ownerId && typeof parsed.ownerId === 'string') {
+                CURRENT_USER_OWNER = parsed.ownerId;
+                try { localStorage.setItem(PERSISTENT_OWNER_KEY, CURRENT_USER_OWNER); } catch (e) {}
+            }
+
             return {
+                ownerId: CURRENT_USER_OWNER,
                 profile: { ...base.profile, ...(parsed.profile || {}) },
                 items: validItems,
+                deletedIds: Array.from(deletedSet),
                 likedIds: Array.isArray(parsed.likedIds) ? parsed.likedIds : [],
                 savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : []
             };
         }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    return sanitizeLoadedState(JSON.parse(raw));
+        function mergeItemsUnique(existingItems, incomingItems, deletedIds = []) {
+            const deletedSet = new Set(deletedIds || []);
+            const map = new Map();
+            [...(existingItems || []), ...(incomingItems || [])].forEach(item => {
+                if (!item || !item.id) return;
+                if (deletedSet.has(item.id)) return;
+                if (String(item.id).startsWith('demo-') || String(item.id).startsWith('live-comm-')) return;
+                const prev = map.get(item.id);
+                if (!prev) {
+                    map.set(item.id, item);
+                } else {
+                    map.set(item.id, {
+                        ...prev,
+                        ...item,
+                        likes: Math.max(Number(prev.likes) || 0, Number(item.likes) || 0),
+                        views: Math.max(Number(prev.views) || 0, Number(item.views) || 0)
+                    });
                 }
-            } catch (e) {}
-            return defaultState();
+            });
+            return Array.from(map.values());
+        }
+
+        function loadState() {
+            let merged = defaultState();
+            let foundAny = false;
+
+            for (const key of LEGACY_STORAGE_KEYS) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (!raw) continue;
+                    const cleaned = sanitizeLoadedState(JSON.parse(raw));
+                    if (!foundAny) {
+                        merged = cleaned;
+                        foundAny = true;
+                    } else {
+                        merged.deletedIds = Array.from(new Set([...merged.deletedIds, ...cleaned.deletedIds]));
+                        merged.items = mergeItemsUnique(merged.items, cleaned.items, merged.deletedIds);
+                        merged.likedIds = Array.from(new Set([...merged.likedIds, ...cleaned.likedIds]));
+                        merged.savedIds = Array.from(new Set([...merged.savedIds, ...cleaned.savedIds]));
+                    }
+                } catch (e) {}
+            }
+
+            if (foundAny) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+                } catch (e) {}
+            }
+            return merged;
         }
 
         let appState = loadState();
@@ -797,11 +849,11 @@
         let activeStatusFilter = 'all';
         let activeSort = 'popular';
         let searchQuery = '';
-        let currentUploadedItemImage = '';
-        let pendingExternalUrl = '';
         let activeUserHubTab = 'saved';
+        let tempItemImage = '';
+        let pendingExternalUrl = '';
+        let pendingExternalItemId = '';
 
-        // IndexedDB Persistence Layer
         function openPersistentDB() {
             return new Promise((resolve, reject) => {
                 if (!window.indexedDB) return reject(new Error('IndexedDB unsupported'));
@@ -812,8 +864,8 @@
                         db.createObjectStore(DB_STORE);
                     }
                 };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error);
             });
         }
 
@@ -821,306 +873,283 @@
             try {
                 const db = await openPersistentDB();
                 const tx = db.transaction(DB_STORE, 'readwrite');
-                tx.objectStore(DB_STORE).put(JSON.stringify(stateObj), STORAGE_KEY);
+                tx.objectStore(DB_STORE).put(stateObj, STORAGE_KEY);
             } catch (e) {}
         }
 
         async function restoreFromIndexedDB() {
             try {
-                if (navigator.storage && navigator.storage.persist) {
-                    navigator.storage.persist().catch(() => {});
-                }
                 const db = await openPersistentDB();
                 const tx = db.transaction(DB_STORE, 'readonly');
                 const req = tx.objectStore(DB_STORE).get(STORAGE_KEY);
                 req.onsuccess = () => {
-                    if (req.result) {
-                        const localRaw = localStorage.getItem(STORAGE_KEY);
-                        if (!localRaw) {
-                            appState = sanitizeLoadedState(JSON.parse(req.result));
-                            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
-                            syncProfileInputs();
-                            updateAvatarPreview();
-                            renderCategoryTabs();
-                            renderDirectory();
-                            renderEditorItems();
-                            renderUserHub();
-                        }
-                    } else {
-                        saveToIndexedDB(appState);
+                    if (!req.result) return;
+                    const cleaned = sanitizeLoadedState(req.result);
+                    const beforeCount = appState.items.length;
+                    appState.deletedIds = Array.from(new Set([...appState.deletedIds, ...cleaned.deletedIds]));
+                    appState.items = mergeItemsUnique(appState.items, cleaned.items, appState.deletedIds);
+                    appState.likedIds = Array.from(new Set([...appState.likedIds, ...cleaned.likedIds]));
+                    appState.savedIds = Array.from(new Set([...appState.savedIds, ...cleaned.savedIds]));
+                    if (!appState.profile.avatar && cleaned.profile.avatar) {
+                        appState.profile.avatar = cleaned.profile.avatar;
+                    }
+                    if (appState.items.length !== beforeCount) {
+                        saveState(true);
+                        syncProfileInputs();
+                        updateAvatarPreview();
+                        renderCategoryTabs();
+                        renderDirectory();
+                        renderEditorItems();
+                        renderUserHub();
                     }
                 };
             } catch (e) {}
         }
 
-        function saveState() {
+        function saveState(skipCloudPush = false) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {}
-            saveToIndexedDB(appState);
-            updateRecoveryCodeField();
-        }
-
-        // Recovery Code Generation & Restoration
-        function generateRecoveryCode() {
-            const userItems = appState.items
-                .filter(i => !String(i.id || '').startsWith('live-comm-'))
-                .map(i => ({
-                    ...i,
-                    image: (i.image && i.image.length < 18000) ? i.image : ''
-                }));
-            const compactPayload = {
-                v: 1,
-                p: {
-                    handle: (appState.profile.handle || 'yourpage').replace(/^@+/, ''),
-                    avatar: (appState.profile.avatar && appState.profile.avatar.length < 18000) ? appState.profile.avatar : '',
-                    bio: appState.profile.bio || '',
-                    theme: appState.profile.theme || 'indigo'
-                },
-                i: userItems,
-                l: Array.from(new Set(appState.likedIds || [])),
-                s: Array.from(new Set(appState.savedIds || []))
-            };
-            const jsonStr = JSON.stringify(compactPayload);
-            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-            return 'YP-' + encoded;
-        }
-
-        function updateRecoveryCodeField() {
-            const field = document.getElementById('user-recovery-code-display');
-            if (!field) return;
-            try {
-                field.value = generateRecoveryCode();
             } catch (e) {
-                field.value = 'YP-ERROR';
-            }
-        }
-
-        function copyRecoveryCode() {
-            const field = document.getElementById('user-recovery-code-display');
-            if (!field) return;
-            const code = generateRecoveryCode();
-            field.value = code;
-            field.focus();
-            field.select();
-            field.setSelectionRange(0, code.length);
-            let copied = false;
-            try {
-                copied = document.execCommand('copy');
-            } catch (e) {}
-            if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(code).catch(() => {});
-            }
-            showToast('Recovery code copied! Keep it safe.');
-        }
-
-        function restoreFromRecoveryCode() {
-            const input = document.getElementById('restore-code-input');
-            const raw = (input?.value || '').replace(/\s+/g, '').trim();
-            if (!raw) {
-                showToast('Please paste your recovery code first');
-                return;
-            }
-            try {
-                const base64Part = raw.startsWith('YP-') ? raw.slice(3) : raw;
-                const decodedJson = decodeURIComponent(escape(atob(base64Part)));
-                const parsed = JSON.parse(decodedJson);
-                if (!parsed || typeof parsed !== 'object') {
-                    throw new Error('Invalid structure');
-                }
-                const normalized = parsed.v === 1 ? {
-                    profile: parsed.p || {},
-                    items: Array.isArray(parsed.i) ? parsed.i.map(item => ({
-                        ...item,
-                        ownerId: currentSessionOwnerId
-                    })) : [],
-                    likedIds: Array.isArray(parsed.l) ? parsed.l : [],
-                    savedIds: Array.isArray(parsed.s) ? parsed.s : []
-                } : parsed;
-
-                appState = sanitizeLoadedState(normalized);
-                saveState();
-                syncProfileInputs();
-                updateAvatarPreview();
-                renderThemeSelector();
-                renderCategoryTabs();
-                renderDirectory();
-                renderEditorItems();
-                renderUserHub();
-                if (input) input.value = '';
-                showToast('Profile & all saved data restored!');
-            } catch (e) {
-                showToast('Invalid recovery code. Please check and try again.');
-            }
-        }
-
-        function updateProfileHandleFromHub(val) {
-            const cleanHandle = (val || '').replace(/^@+/, '');
-            appState.profile.handle = cleanHandle || 'yourpage';
-            const createHandleInput = document.getElementById('profile-handle');
-            if (createHandleInput && document.activeElement !== createHandleInput) {
-                createHandleInput.value = appState.profile.handle;
-            }
-            saveState();
-        }
-
-        function updateProfileField(field, val) {
-            if (field === 'handle') {
-                const clean = (val || '').replace(/^@+/, '');
-                appState.profile.handle = clean || 'yourpage';
-                const hubHandleInput = document.getElementById('hub-profile-handle-input');
-                if (hubHandleInput && document.activeElement !== hubHandleInput) {
-                    hubHandleInput.value = appState.profile.handle;
-                }
-            } else {
-                appState.profile[field] = val;
-            }
-            saveState();
-        }
-
-        function syncProfileInputs() {
-            const handle = (appState.profile.handle || 'yourpage').replace(/^@+/, '');
-            const hubInput = document.getElementById('hub-profile-handle-input');
-            const createInput = document.getElementById('profile-handle');
-            const bioInput = document.getElementById('profile-bio');
-            if (hubInput && document.activeElement !== hubInput) hubInput.value = handle;
-            if (createInput && document.activeElement !== createInput) createInput.value = handle;
-            if (bioInput && document.activeElement !== bioInput) bioInput.value = appState.profile.bio || '';
-            updateRecoveryCodeField();
-        }
-
-        function updateAvatarPreview() {
-            const avatar = appState.profile.avatar;
-            const navAvatar = document.getElementById('nav-user-avatar');
-            const hubAvatar = document.getElementById('hub-user-avatar');
-            const editorAvatar = document.getElementById('avatar-preview-box');
-            const removeBtn = document.getElementById('remove-photo-btn');
-
-            if (avatar) {
-                const safeSrc = escapeHtml(avatar);
-                if (navAvatar) navAvatar.innerHTML = `<img src="${safeSrc}" alt="Profile" class="w-full h-full object-cover">`;
-                if (hubAvatar) hubAvatar.innerHTML = `<img src="${safeSrc}" alt="Profile" class="w-full h-full object-cover">`;
-                if (editorAvatar) editorAvatar.innerHTML = `<img src="${safeSrc}" alt="Profile" class="w-full h-full object-cover">`;
-                if (removeBtn) removeBtn.classList.remove('hidden');
-            } else {
-                const smallSilhouette = `<svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path></svg>`;
-                const largeSilhouette = `<svg class="w-9 h-9 text-slate-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path></svg>`;
-                if (navAvatar) navAvatar.innerHTML = smallSilhouette;
-                if (hubAvatar) hubAvatar.innerHTML = largeSilhouette;
-                if (editorAvatar) editorAvatar.innerHTML = largeSilhouette;
-                if (removeBtn) removeBtn.classList.add('hidden');
-            }
-        }
-
-        function compressImageFile(file, maxDim = 200, quality = 0.8) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
+                try {
+                    const slimState = {
+                        ...appState,
+                        profile: { ...appState.profile, avatar: '' },
+                        items: appState.items.map(it => ({ ...it, image: '' }))
                     };
-                    img.onerror = reject;
-                    img.src = ev.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function handleProfileAvatarUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-                const dataUrl = await compressImageFile(file, 160, 0.78);
-                appState.profile.avatar = dataUrl;
-                saveState();
-                updateAvatarPreview();
-                showToast('Profile photo updated & saved!');
-            } catch (e) {
-                showToast('Could not process image');
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(slimState));
+                } catch (err) {}
             }
-            event.target.value = '';
+            saveToIndexedDB(appState);
+            updateRecoveryCodeDisplay();
+            if (!skipCloudPush) {
+                pushGlobalDirectory();
+            }
         }
 
-        function removeProfileAvatar() {
-            appState.profile.avatar = '';
-            saveState();
-            updateAvatarPreview();
-            showToast('Profile photo removed');
+        async function fetchFromSingleEndpoint(url) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7000);
+            try {
+                const sep = url.includes('?') ? '&' : '?';
+                const res = await fetch(url + sep + 't=' + Date.now(), {
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json' },
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && typeof data === 'object') return data;
+            } catch (e) {
+                clearTimeout(timer);
+            }
+            return null;
         }
 
-        function renderThemeSelector() {
-            const container = document.getElementById('theme-selector');
-            if (!container) return;
-            container.innerHTML = Object.entries(THEMES).map(([key, theme]) => {
-                const active = appState.profile.theme === key;
-                return `
-                    <button type="button" onclick="setProfileTheme('${key}')"
-                        class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${active ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900' : 'border-slate-200 hover:bg-slate-50'}">
-                        <span class="w-5 h-5 rounded-full ${theme.bg} shrink-0"></span>
-                        <span class="text-xs font-semibold text-slate-800">${theme.name}</span>
-                    </button>
-                `;
-            }).join('');
+        async function writeToSingleEndpoint(url, payload) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7000);
+            try {
+                const isJsonBlob = url.includes('jsonblob.com');
+                const res = await fetch(url, {
+                    method: isJsonBlob ? 'PUT' : 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                return res.ok;
+            } catch (e) {
+                clearTimeout(timer);
+                return false;
+            }
         }
 
-        function setProfileTheme(themeKey) {
-            if (!THEMES[themeKey]) return;
-            appState.profile.theme = themeKey;
-            saveState();
-            renderThemeSelector();
-            renderDirectory();
-            showToast('Theme updated');
+        async function pushGlobalDirectory() {
+            try {
+                const snapshots = await Promise.all(
+                    GLOBAL_SYNC_ENDPOINTS.map(url => fetchFromSingleEndpoint(url))
+                );
+
+                let latestCloudItems = [];
+                let latestCloudDeleted = [...(appState.deletedIds || [])];
+
+                snapshots.forEach(snap => {
+                    if (!snap) return;
+                    if (Array.isArray(snap.deletedIds)) {
+                        latestCloudDeleted.push(...snap.deletedIds);
+                    }
+                    if (Array.isArray(snap.items)) {
+                        latestCloudItems = mergeItemsUnique(latestCloudItems, snap.items, latestCloudDeleted);
+                    }
+                });
+
+                const combinedDeleted = Array.from(new Set(latestCloudDeleted));
+                const deletedSet = new Set(combinedDeleted);
+
+                const localPublicItems = (appState.items || [])
+                    .filter(it => it && it.id && !deletedSet.has(it.id))
+                    .map(it => ({
+                        id: it.id,
+                        ownerId: it.ownerId || CURRENT_USER_OWNER,
+                        authorHandle: it.authorHandle || appState.profile.handle || 'creator',
+                        category: it.category || 'websites',
+                        customCategory: it.customCategory || '',
+                        badge: it.badge || '',
+                        title: it.title || '',
+                        url: it.url || '',
+                        description: it.description || '',
+                        image: (it.image && it.image.length < 32000) ? it.image : '',
+                        likes: Number(it.likes) || 0,
+                        views: Number(it.views) || 0,
+                        createdAt: Number(it.createdAt) || Date.now()
+                    }));
+
+                const mergedPublicItems = mergeItemsUnique(latestCloudItems, localPublicItems, combinedDeleted);
+                appState.deletedIds = combinedDeleted;
+                appState.items = mergeItemsUnique(appState.items, mergedPublicItems, combinedDeleted);
+
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                } catch (e) {}
+                saveToIndexedDB(appState);
+
+                const payload = {
+                    updatedAt: Date.now(),
+                    deletedIds: combinedDeleted,
+                    items: mergedPublicItems
+                };
+
+                await Promise.all(
+                    GLOBAL_SYNC_ENDPOINTS.map(url => writeToSingleEndpoint(url, payload))
+                );
+            } catch (e) {}
+        }
+
+        async function syncGlobalDirectory() {
+            try {
+                const snapshots = await Promise.all(
+                    GLOBAL_SYNC_ENDPOINTS.map(url => fetchFromSingleEndpoint(url))
+                );
+
+                let cloudDeleted = [...(appState.deletedIds || [])];
+                let cloudItems = [];
+                let anySnapshotFound = false;
+
+                snapshots.forEach(snap => {
+                    if (!snap) return;
+                    anySnapshotFound = true;
+                    if (Array.isArray(snap.deletedIds)) {
+                        cloudDeleted.push(...snap.deletedIds);
+                    }
+                    if (Array.isArray(snap.items)) {
+                        cloudItems = mergeItemsUnique(cloudItems, snap.items, cloudDeleted);
+                    }
+                });
+
+                if (!anySnapshotFound) return;
+
+                const combinedDeleted = Array.from(new Set(cloudDeleted));
+                const beforeLen = appState.items.length;
+                const beforeLikes = appState.items.reduce((s, i) => s + (Number(i.likes) || 0), 0);
+
+                appState.deletedIds = combinedDeleted;
+                appState.items = mergeItemsUnique(appState.items, cloudItems, combinedDeleted);
+
+                const afterLikes = appState.items.reduce((s, i) => s + (Number(i.likes) || 0), 0);
+
+                // Heal any endpoint that fell behind
+                if (appState.items.length > cloudItems.length) {
+                    pushGlobalDirectory();
+                }
+
+                if (appState.items.length !== beforeLen || afterLikes !== beforeLikes) {
+                    saveState(true);
+                    renderCategoryTabs();
+                    renderDirectory();
+                    renderEditorItems();
+                    renderUserHub();
+                }
+            } catch (e) {}
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getCategoryDisplay(item) {
+            if (item.category === 'others' && item.customCategory && item.customCategory.trim()) {
+                return {
+                    label: item.customCategory.trim(),
+                    icon: 'sparkles',
+                    pillBg: 'bg-indigo-50 text-indigo-700 border-indigo-200/70'
+                };
+            }
+            if (CATEGORY_META[item.category]) {
+                return CATEGORY_META[item.category];
+            }
+            return { label: 'Other', icon: 'layers', pillBg: 'bg-slate-100 text-slate-700 border-slate-200' };
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0');
+            }, 2600);
         }
 
         // View Navigation
         function hideAllViews() {
-            document.getElementById('view-live').classList.add('hidden');
-            document.getElementById('view-user-hub').classList.add('hidden');
-            document.getElementById('view-create').classList.add('hidden');
-            document.getElementById('view-privacy').classList.add('hidden');
-            document.getElementById('view-terms').classList.add('hidden');
+            ['view-live', 'view-user-hub', 'view-create', 'view-privacy', 'view-terms'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
         }
 
         function showLivePage() {
             hideAllViews();
-            document.getElementById('view-live').classList.remove('hidden');
-            document.getElementById('nav-back-btn').classList.add('hidden');
+            const liveView = document.getElementById('view-live');
+            if (liveView) liveView.classList.remove('hidden');
+            renderCategoryTabs();
             renderDirectory();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-        function openUserHub(defaultTab) {
-            if (defaultTab) activeUserHubTab = defaultTab;
+
+        function openUserHub(defaultTab = 'saved') {
             hideAllViews();
-            document.getElementById('view-user-hub').classList.remove('hidden');
-            document.getElementById('nav-back-btn').classList.add('hidden');
+            const hubView = document.getElementById('view-user-hub');
+            if (hubView) hubView.classList.remove('hidden');
             syncProfileInputs();
             updateAvatarPreview();
-            renderUserHub();
+            updateRecoveryCodeDisplay();
+            setUserHubTab(defaultTab);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function openCreatePage() {
             hideAllViews();
-            document.getElementById('view-create').classList.remove('hidden');
-            document.getElementById('nav-back-btn').classList.remove('hidden');
+            const createView = document.getElementById('view-create');
+            if (createView) createView.classList.remove('hidden');
             syncProfileInputs();
             updateAvatarPreview();
             renderThemeSelector();
@@ -1131,49 +1160,327 @@
         function openLegalPage(type) {
             hideAllViews();
             const targetId = type === 'terms' ? 'view-terms' : 'view-privacy';
-            document.getElementById(targetId).classList.remove('hidden');
-            document.getElementById('nav-back-btn').classList.add('hidden');
+            const el = document.getElementById(targetId);
+            if (el) el.classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Profile & Avatar Management
+        function syncProfileInputs() {
+            const handleVal = (appState.profile.handle || 'yourpage').replace(/^@+/, '');
+            const hubHandleInput = document.getElementById('hub-profile-handle-input');
+            const createHandleInput = document.getElementById('profile-handle');
+            const bioInput = document.getElementById('profile-bio');
+            if (hubHandleInput && hubHandleInput.value !== handleVal) hubHandleInput.value = handleVal;
+            if (createHandleInput && createHandleInput.value !== handleVal) createHandleInput.value = handleVal;
+            if (bioInput && bioInput.value !== (appState.profile.bio || '')) bioInput.value = appState.profile.bio || '';
+        }
+
+        function updateProfileHandleFromHub(val) {
+            const cleaned = val.replace(/^@+/, '').trim() || 'yourpage';
+            appState.profile.handle = cleaned;
+            const createHandleInput = document.getElementById('profile-handle');
+            if (createHandleInput) createHandleInput.value = cleaned;
+            saveState();
+        }
+
+        function updateProfileField(field, val) {
+            if (field === 'handle') {
+                const cleaned = val.replace(/^@+/, '').trim() || 'yourpage';
+                appState.profile.handle = cleaned;
+                const hubHandleInput = document.getElementById('hub-profile-handle-input');
+                if (hubHandleInput) hubHandleInput.value = cleaned;
+            } else {
+                appState.profile[field] = val;
+            }
+            saveState();
+        }
+
+        function updateAvatarPreview() {
+            const avatar = appState.profile.avatar;
+            const defaultNavSvg = `<svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path></svg>`;
+            const defaultHubSvg = `<svg class="w-9 h-9 text-slate-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.866 3.582-7 8-7s8 3.134 8 7H4z"></path></svg>`;
+
+            const navAvatar = document.getElementById('nav-user-avatar');
+            const hubAvatar = document.getElementById('hub-user-avatar');
+            const createAvatar = document.getElementById('avatar-preview-box');
+            const removeBtn = document.getElementById('remove-photo-btn');
+
+            if (avatar) {
+                const imgHtml = `<img src="${escapeHtml(avatar)}" alt="Profile" class="w-full h-full object-cover">`;
+                if (navAvatar) navAvatar.innerHTML = imgHtml;
+                if (hubAvatar) hubAvatar.innerHTML = imgHtml;
+                if (createAvatar) createAvatar.innerHTML = imgHtml;
+                if (removeBtn) removeBtn.classList.remove('hidden');
+            } else {
+                if (navAvatar) navAvatar.innerHTML = defaultNavSvg;
+                if (hubAvatar) hubAvatar.innerHTML = defaultHubSvg;
+                if (createAvatar) createAvatar.innerHTML = defaultHubSvg;
+                if (removeBtn) removeBtn.classList.add('hidden');
+            }
+        }
+
+        function compressImageFile(file, maxSize = 240, callback) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxSize || h > maxSize) {
+                        if (w > h) {
+                            h = Math.round((h * maxSize) / w);
+                            w = maxSize;
+                        } else {
+                            w = Math.round((w * maxSize) / h);
+                            h = maxSize;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', 0.8));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleProfileAvatarUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 220, (dataUrl) => {
+                appState.profile.avatar = dataUrl;
+                saveState();
+                updateAvatarPreview();
+                showToast('Profile photo updated!');
+            });
+        }
+
+        function removeProfileAvatar() {
+            appState.profile.avatar = '';
+            saveState();
+            updateAvatarPreview();
+            showToast('Profile photo removed.');
+        }
+
+        function renderThemeSelector() {
+            const container = document.getElementById('theme-selector');
+            if (!container) return;
+            const current = appState.profile.theme || 'indigo';
+            container.innerHTML = Object.entries(THEME_PRESETS).map(([key, preset]) => {
+                const active = key === current;
+                return `
+                    <button type="button" onclick="selectTheme('${key}')"
+                        class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition ${active ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">
+                        <span class="w-3 h-3 rounded-full ${preset.btnBg.split(' ')[0]}"></span>
+                        <span>${preset.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectTheme(key) {
+            if (!THEME_PRESETS[key]) return;
+            appState.profile.theme = key;
+            saveState();
+            renderThemeSelector();
+            renderDirectory();
+            showToast('Theme updated!');
+        }
+
+        // Recovery Code Encode / Decode & Backup File
+        function generateRecoveryCode() {
+            try {
+                const payload = {
+                    ownerId: CURRENT_USER_OWNER,
+                    profile: {
+                        handle: appState.profile.handle || 'yourpage',
+                        bio: appState.profile.bio || '',
+                        theme: appState.profile.theme || 'indigo'
+                    },
+                    items: appState.items.filter(i => i.ownerId === CURRENT_USER_OWNER).map(i => ({ ...i, image: '' })),
+                    likedIds: appState.likedIds,
+                    savedIds: appState.savedIds
+                };
+                const jsonStr = JSON.stringify(payload);
+                const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+                return 'YP-' + encoded;
+            } catch (e) {
+                return 'YP-' + CURRENT_USER_OWNER;
+            }
+        }
+
+        function updateRecoveryCodeDisplay() {
+            const input = document.getElementById('user-recovery-code-display');
+            if (input) input.value = generateRecoveryCode();
+        }
+
+        function copyRecoveryCode() {
+            const input = document.getElementById('user-recovery-code-display');
+            if (!input) return;
+            input.focus();
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Recovery code copied!');
+            } catch (e) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(input.value).then(() => showToast('Recovery code copied!')).catch(() => {});
+                }
+            }
+        }
+
+        function restoreFromRecoveryCode() {
+            const input = document.getElementById('restore-code-input');
+            if (!input) return;
+            const raw = input.value.trim();
+            if (!raw || !raw.startsWith('YP-')) {
+                showToast('Please paste a valid YP-... recovery code.');
+                return;
+            }
+            try {
+                const b64 = raw.slice(3).replace(/\s+/g, '');
+                const jsonStr = decodeURIComponent(escape(atob(b64)));
+                const parsed = JSON.parse(jsonStr);
+                if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+
+                if (parsed.ownerId) {
+                    CURRENT_USER_OWNER = parsed.ownerId;
+                    appState.ownerId = CURRENT_USER_OWNER;
+                    try { localStorage.setItem(PERSISTENT_OWNER_KEY, CURRENT_USER_OWNER); } catch (e) {}
+                }
+                if (parsed.profile) {
+                    appState.profile = { ...appState.profile, ...parsed.profile };
+                }
+                if (Array.isArray(parsed.items)) {
+                    appState.items = mergeItemsUnique(appState.items, parsed.items, appState.deletedIds);
+                }
+                if (Array.isArray(parsed.likedIds)) {
+                    appState.likedIds = Array.from(new Set([...appState.likedIds, ...parsed.likedIds]));
+                }
+                if (Array.isArray(parsed.savedIds)) {
+                    appState.savedIds = Array.from(new Set([...appState.savedIds, ...parsed.savedIds]));
+                }
+                saveState();
+                syncProfileInputs();
+                updateAvatarPreview();
+                renderCategoryTabs();
+                renderDirectory();
+                renderUserHub();
+                input.value = '';
+                showToast('Profile & lists restored!');
+            } catch (e) {
+                showToast('Could not read recovery code. Check and try again.');
+            }
+        }
+
+        function exportBackupFile() {
+            try {
+                const dataStr = JSON.stringify(appState, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `your-page-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Backup file downloaded!');
+            } catch (e) {
+                showToast('Could not export backup.');
+            }
+        }
+
+        function importBackupFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const cleaned = sanitizeLoadedState(parsed);
+                    appState.profile = { ...appState.profile, ...cleaned.profile };
+                    appState.items = mergeItemsUnique(appState.items, cleaned.items, appState.deletedIds);
+                    appState.likedIds = Array.from(new Set([...appState.likedIds, ...cleaned.likedIds]));
+                    appState.savedIds = Array.from(new Set([...appState.savedIds, ...cleaned.savedIds]));
+                    saveState();
+                    syncProfileInputs();
+                    updateAvatarPreview();
+                    renderThemeSelector();
+                    renderCategoryTabs();
+                    renderDirectory();
+                    renderEditorItems();
+                    renderUserHub();
+                    showToast('Backup restored successfully!');
+                } catch (err) {
+                    showToast('Invalid backup file.');
+                }
+            };
+            reader.readAsText(file);
         }
 
         // Filters & Search
         function toggleFiltersPanel(forceState) {
             const modal = document.getElementById('filters-modal');
             if (!modal) return;
-            const shouldOpen = typeof forceState === 'boolean' ? forceState : modal.classList.contains('hidden');
-            if (shouldOpen) {
-                renderCategoryTabs();
-                modal.classList.remove('hidden');
-                refreshIcons();
+            if (typeof forceState === 'boolean') {
+                modal.classList.toggle('hidden', !forceState);
             } else {
-                modal.classList.add('hidden');
+                modal.classList.toggle('hidden');
+            }
+            if (!modal.classList.contains('hidden')) {
+                renderCategoryTabs();
+            }
+        }
+
+        function updateActiveFiltersBadge() {
+            const badge = document.getElementById('active-filters-badge');
+            if (!badge) return;
+            let count = 0;
+            if (activeCategory !== 'all') count++;
+            if (activeStatusFilter !== 'all') count++;
+            if (activeSort !== 'popular') count++;
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
             }
         }
 
         function renderCategoryTabs() {
             const container = document.getElementById('category-tabs');
             if (!container) return;
-            container.innerHTML = Object.entries(CATEGORIES).map(([key, cat]) => {
-                const count = key === 'all'
-                    ? appState.items.length
-                    : appState.items.filter(i => i.category === key).length;
-                const isActive = activeCategory === key;
+
+            const categories = [
+                { key: 'all', label: 'All' },
+                { key: 'websites', label: 'Web/Apps' },
+                { key: 'business', label: 'Business' },
+                { key: 'work', label: 'Work & Portfolio' },
+                { key: 'affiliate', label: 'Affiliate Marketing' },
+                { key: 'others', label: 'Others' }
+            ];
+
+            container.innerHTML = categories.map(cat => {
+                const isActive = activeCategory === cat.key;
                 return `
-                    <button type="button" onclick="setDirectoryCategory('${key}')"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${isActive ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
-                        <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
-                        <span>${cat.label}</span>
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${count}</span>
+                    <button type="button" onclick="setDirectoryCategory('${cat.key}')"
+                        class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${isActive ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                        ${escapeHtml(cat.label)}
                     </button>
                 `;
             }).join('');
-            refreshIcons();
+            updateActiveFiltersBadge();
         }
 
-        function setDirectoryCategory(catKey) {
-            activeCategory = catKey;
+        function setDirectoryCategory(cat) {
+            activeCategory = cat;
             renderCategoryTabs();
-            updateFilterBadge();
             renderDirectory();
         }
 
@@ -1190,13 +1497,13 @@
                     allBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
                 }
             }
-            updateFilterBadge();
+            updateActiveFiltersBadge();
             renderDirectory();
         }
 
         function setDirectorySort(sortVal) {
             activeSort = sortVal;
-            updateFilterBadge();
+            updateActiveFiltersBadge();
             renderDirectory();
         }
 
@@ -1216,120 +1523,136 @@
             if (sortSelect) sortSelect.value = 'popular';
             setDirectoryStatusFilter('all');
             renderCategoryTabs();
-            updateFilterBadge();
             renderDirectory();
-            showToast('Filters reset');
         }
 
-        function updateFilterBadge() {
-            const badge = document.getElementById('active-filters-badge');
-            if (!badge) return;
-            let count = 0;
-            if (activeCategory !== 'all') count++;
-            if (activeStatusFilter !== 'all') count++;
-            if (activeSort !== 'popular') count++;
-            if (count > 0) {
-                badge.textContent = String(count);
-                badge.classList.remove('hidden');
+        // Counts, Likes, Bookmarks & Cards Rendering
+        function updateHeaderCounts() {
+            const savedCountEl = document.getElementById('nav-saved-count');
+            const likedCountEl = document.getElementById('nav-liked-count');
+            const validIds = new Set(appState.items.map(i => i.id));
+            const savedCount = appState.savedIds.filter(id => validIds.has(id)).length;
+            const likedCount = appState.likedIds.filter(id => validIds.has(id)).length;
+            if (savedCountEl) savedCountEl.textContent = savedCount;
+            if (likedCountEl) likedCountEl.textContent = likedCount;
+        }
+
+        function toggleLikeItem(id) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item) return;
+            const idx = appState.likedIds.indexOf(id);
+            if (idx === -1) {
+                appState.likedIds.push(id);
+                item.likes = (Number(item.likes) || 0) + 1;
+                showToast('Added to Liked Lists!');
             } else {
-                badge.classList.add('hidden');
+                appState.likedIds.splice(idx, 1);
+                item.likes = Math.max(0, (Number(item.likes) || 1) - 1);
+                showToast('Removed from Liked Lists');
             }
+            saveState();
+            updateHeaderCounts();
+            renderDirectory();
+            renderUserHub();
         }
 
-        // Card Rendering & Interactions (Like, Save, Backend View Tracking)
-        function isUserOwnedItem(item) {
-            if (!item) return false;
-            if (String(item.id || '').startsWith('live-comm-')) return false;
-            return item.ownerId === currentSessionOwnerId || !item.ownerId;
+        function toggleSaveItem(id) {
+            const idx = appState.savedIds.indexOf(id);
+            if (idx === -1) {
+                appState.savedIds.push(id);
+                showToast('Saved to your profile!');
+            } else {
+                appState.savedIds.splice(idx, 1);
+                showToast('Removed from Saved Lists');
+            }
+            saveState();
+            updateHeaderCounts();
+            renderDirectory();
+            renderUserHub();
         }
 
-        function getCategoryDisplay(item) {
-            const cat = CATEGORIES[item.category] || CATEGORIES.others;
-            const label = (item.category === 'others' && item.customCategory)
-                ? item.customCategory
-                : cat.label;
-            return { label, icon: cat.icon, color: cat.color };
-        }
+        function buildCardHtml(item, showOwnerControls = false) {
+            const catMeta = getCategoryDisplay(item);
+            const theme = THEME_PRESETS[appState.profile.theme] || THEME_PRESETS.indigo;
+            const isLiked = appState.likedIds.includes(item.id);
+            const isSaved = appState.savedIds.includes(item.id);
+            const likesCount = Number(item.likes) || 0;
+            const hasUrl = item.url && item.url.trim().length > 0;
 
-        function buildCardHtml(item, showOwnerActions = false) {
-            const catInfo = getCategoryDisplay(item);
-            const theme = THEMES[appState.profile.theme] || THEMES.indigo;
-            const isLiked = (appState.likedIds || []).includes(item.id);
-            const isSaved = (appState.savedIds || []).includes(item.id);
-            const likeCount = Number(item.likes || 0);
-            const hasUrl = Boolean((item.url || '').trim());
-
-            const mediaHtml = item.image
+            const iconHtml = item.image
                 ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover">`
-                : `<i data-lucide="${catInfo.icon}" class="w-5 h-5 text-indigo-600"></i>`;
+                : `<i data-lucide="${catMeta.icon}" class="w-5 h-5 text-indigo-600"></i>`;
 
-            const actionBtnHtml = hasUrl
-                ? `<button type="button" onclick="handleItemAction('${escapeHtml(item.id)}')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold ${theme.btn} shadow-xs transition">
-                        <span>Visit</span>
-                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                   </button>`
-                : `<button type="button" onclick="handleItemAction('${escapeHtml(item.id)}')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition">
-                        <span>View Info</span>
-                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
-                   </button>`;
-
-            const ownerControlsHtml = showOwnerActions
-                ? `<div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
-                        <button type="button" onclick="openItemModal('${escapeHtml(item.id)}')" class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                            <i data-lucide="pencil" class="w-3 h-3"></i> Edit
-                        </button>
-                        <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')" class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
-                            <i data-lucide="trash-2" class="w-3 h-3"></i> Delete
-                        </button>
-                   </div>`
+            const badgeHtml = item.badge && item.badge.trim()
+                ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">${escapeHtml(item.badge.trim())}</span>`
                 : '';
 
-            return `
-                <article class="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4 card-hover">
-                    <div class="space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center overflow-hidden shrink-0">
-                                    ${mediaHtml}
-                                </div>
-                                <div class="min-w-0">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${catInfo.color}">
-                                        ${escapeHtml(catInfo.label)}
-                                    </span>
-                                    <h3 class="text-base font-bold text-slate-900 truncate mt-1" title="${escapeHtml(item.title)}">
-                                        ${escapeHtml(item.title)}
-                                    </h3>
-                                </div>
-                            </div>
-                            ${item.badge ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">${escapeHtml(item.badge)}</span>` : ''}
-                        </div>
+            const ownerActionsHtml = showOwnerControls ? `
+                <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <button type="button" onclick="openItemModal('${escapeHtml(item.id)}')"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        Edit
+                    </button>
+                    <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Delete List
+                    </button>
+                </div>
+            ` : '';
 
+            return `
+                <article class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs card-hover flex flex-col justify-between">
+                    <div class="space-y-3.5">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200/70 flex items-center justify-center overflow-hidden shrink-0">
+                                ${iconHtml}
+                            </div>
+                            <div class="flex-1 min-w-0 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${catMeta.pillBg} truncate">
+                                        ${escapeHtml(catMeta.label)}
+                                    </span>
+                                    ${badgeHtml}
+                                </div>
+                                <h3 class="text-base font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h3>
+                            </div>
+                        </div>
                         <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
                             ${escapeHtml(item.description)}
                         </p>
                     </div>
 
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                            <div class="flex items-center gap-1.5">
+                    <div class="pt-4 mt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
                                 <button type="button" onclick="toggleLikeItem('${escapeHtml(item.id)}')"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${isLiked ? 'bg-rose-50 border-rose-200 text-rose-600' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}"
-                                    title="Like this list">
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${isLiked ? 'bg-rose-50 border-rose-200 text-rose-600' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
                                     <i data-lucide="heart" class="w-3.5 h-3.5 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}"></i>
-                                    <span>${likeCount}</span>
+                                    <span>${likesCount}</span>
                                 </button>
                                 <button type="button" onclick="toggleSaveItem('${escapeHtml(item.id)}')"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${isSaved ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}"
-                                    title="${isSaved ? 'Saved' : 'Save list'}">
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${isSaved ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
                                     <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-indigo-600 text-indigo-600' : ''}"></i>
                                     <span>${isSaved ? 'Saved' : 'Save'}</span>
                                 </button>
                             </div>
-                            ${actionBtnHtml}
+
+                            ${hasUrl ? `
+                                <button type="button" onclick="handleCardVisit('${escapeHtml(item.id)}')"
+                                    class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl ${theme.btnBg} text-white text-xs font-semibold shadow-2xs transition">
+                                    <span>Visit</span>
+                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : `
+                                <button type="button" onclick="openInfoModal('${escapeHtml(item.id)}')"
+                                    class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs transition">
+                                    <span>Details</span>
+                                </button>
+                            `}
                         </div>
-                        ${ownerControlsHtml}
+                        ${ownerActionsHtml}
                     </div>
                 </article>
             `;
@@ -1340,22 +1663,34 @@
             const empty = document.getElementById('directory-empty');
             if (!grid || !empty) return;
 
-            let filtered = appState.items.filter(item => {
-                if (activeCategory !== 'all' && item.category !== activeCategory) return false;
-                if (activeStatusFilter === 'promo' && !(item.badge || '').trim()) return false;
-                if (searchQuery) {
-                    const hay = `${item.title} ${item.description} ${item.badge || ''} ${item.customCategory || ''} ${CATEGORIES[item.category]?.label || ''} ${item.url || ''}`.toLowerCase();
-                    if (!hay.includes(searchQuery)) return false;
-                }
-                return true;
-            });
+            updateHeaderCounts();
 
-            if (activeSort === 'popular') {
-                filtered.sort((a, b) => (Number(b.clicks || 0) + Number(b.likes || 0) * 2) - (Number(a.clicks || 0) + Number(a.likes || 0) * 2));
-            } else if (activeSort === 'newest') {
-                filtered.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+            let filtered = [...appState.items];
+
+            if (activeCategory !== 'all') {
+                filtered = filtered.filter(item => item.category === activeCategory);
+            }
+            if (activeStatusFilter === 'promo') {
+                filtered = filtered.filter(item => item.badge && item.badge.trim().length > 0);
+            }
+            if (searchQuery) {
+                filtered = filtered.filter(item => {
+                    const catLabel = getCategoryDisplay(item).label.toLowerCase();
+                    return (
+                        (item.title || '').toLowerCase().includes(searchQuery) ||
+                        (item.description || '').toLowerCase().includes(searchQuery) ||
+                        (item.badge || '').toLowerCase().includes(searchQuery) ||
+                        catLabel.includes(searchQuery)
+                    );
+                });
+            }
+
+            if (activeSort === 'newest') {
+                filtered.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
             } else if (activeSort === 'az') {
                 filtered.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+            } else {
+                filtered.sort((a, b) => ((Number(b.likes) || 0) * 3 + (Number(b.views) || 0)) - ((Number(a.likes) || 0) * 3 + (Number(a.views) || 0)));
             }
 
             if (filtered.length === 0) {
@@ -1368,223 +1703,159 @@
             refreshIcons();
         }
 
-        function toggleLikeItem(itemId) {
-            const item = appState.items.find(i => i.id === itemId);
-            if (!item) return;
-            const likedSet = new Set(appState.likedIds || []);
-            if (likedSet.has(itemId)) {
-                likedSet.delete(itemId);
-                item.likes = Math.max(0, Number(item.likes || 1) - 1);
-            } else {
-                likedSet.add(itemId);
-                item.likes = Number(item.likes || 0) + 1;
-            }
-            appState.likedIds = Array.from(likedSet);
-            saveState();
-            renderDirectory();
-            renderUserHub();
-        }
-
-        function toggleSaveItem(itemId) {
-            const savedSet = new Set(appState.savedIds || []);
-            if (savedSet.has(itemId)) {
-                savedSet.delete(itemId);
-                showToast('Removed from Saved Lists');
-            } else {
-                savedSet.add(itemId);
-                showToast('Saved to Your-Page!');
-            }
-            appState.savedIds = Array.from(savedSet);
-            saveState();
-            renderDirectory();
-            renderUserHub();
-        }
-
-        // Silent backend view tracking when user interacts with another user's list
-        function handleItemAction(itemId) {
-            const item = appState.items.find(i => i.id === itemId);
-            if (!item) return;
-
-            if (!isUserOwnedItem(item)) {
-                item.clicks = Number(item.clicks || 0) + 1;
-                saveState();
-            }
-
-            const cleanUrl = (item.url || '').trim();
-            if (cleanUrl) {
-                const normalizedUrl = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : 'https://' + cleanUrl;
-                pendingExternalUrl = normalizedUrl;
-                const targetEl = document.getElementById('external-link-target');
-                if (targetEl) targetEl.textContent = normalizedUrl;
-                document.getElementById('external-link-modal').classList.remove('hidden');
-                refreshIcons();
-            } else {
-                openInfoModal(item);
-            }
-        }
-
-        function closeExternalLinkModal() {
-            pendingExternalUrl = '';
-            document.getElementById('external-link-modal').classList.add('hidden');
-        }
-
-        function confirmExternalLink() {
-            if (pendingExternalUrl) {
-                window.open(pendingExternalUrl, '_blank', 'noopener,noreferrer');
-            }
-            closeExternalLinkModal();
-        }
-
-        function openInfoModal(item) {
-            const catInfo = getCategoryDisplay(item);
-            document.getElementById('info-modal-category').textContent = catInfo.label;
-            document.getElementById('info-modal-title').textContent = item.title;
-            document.getElementById('info-modal-description').textContent = item.description;
-
-            const badgeEl = document.getElementById('info-modal-badge');
-            if (item.badge) {
-                badgeEl.textContent = item.badge;
-                badgeEl.classList.remove('hidden');
-            } else {
-                badgeEl.classList.add('hidden');
-            }
-
-            const imgEl = document.getElementById('info-modal-image');
-            imgEl.innerHTML = item.image
-                ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover">`
-                : `<i data-lucide="${catInfo.icon}" class="w-6 h-6 text-indigo-600"></i>`;
-
-            document.getElementById('info-modal').classList.remove('hidden');
-            refreshIcons();
-        }
-
-        function closeInfoModal() {
-            document.getElementById('info-modal').classList.add('hidden');
-        }
-
         // User Hub (Saved, Liked, My Lists)
         function setUserHubTab(tab) {
             activeUserHubTab = tab;
+            ['saved', 'liked', 'mine'].forEach(t => {
+                const btn = document.getElementById(`hub-tab-${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white transition';
+                } else {
+                    btn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition';
+                }
+            });
             renderUserHub();
         }
 
         function renderUserHub() {
-            const savedList = appState.items.filter(i => (appState.savedIds || []).includes(i.id));
-            const likedList = appState.items.filter(i => (appState.likedIds || []).includes(i.id));
-            const myList = appState.items.filter(i => isUserOwnedItem(i));
-
-            const navSavedEl = document.getElementById('nav-saved-count');
-            const navLikedEl = document.getElementById('nav-liked-count');
-            if (navSavedEl) navSavedEl.textContent = String(savedList.length);
-            if (navLikedEl) navLikedEl.textContent = String(likedList.length);
-
-            const savedCountEl = document.getElementById('hub-saved-count');
-            const likedCountEl = document.getElementById('hub-liked-count');
-            const mineCountEl = document.getElementById('hub-mine-count');
-            if (savedCountEl) savedCountEl.textContent = String(savedList.length);
-            if (likedCountEl) likedCountEl.textContent = String(likedList.length);
-            if (mineCountEl) mineCountEl.textContent = String(myList.length);
-
-            ['saved', 'liked', 'mine'].forEach(tabKey => {
-                const btn = document.getElementById(`hub-tab-${tabKey}`);
-                const countBadge = document.getElementById(`hub-${tabKey}-count`);
-                if (!btn || !countBadge) return;
-                if (activeUserHubTab === tabKey) {
-                    btn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white transition';
-                    countBadge.className = 'px-1.5 py-0.5 rounded-full text-[11px] bg-white/20 text-white';
-                } else {
-                    btn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition';
-                    countBadge.className = 'px-1.5 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-700';
-                }
-            });
-
             const grid = document.getElementById('user-hub-grid');
             const empty = document.getElementById('user-hub-empty');
             const emptyTitle = document.getElementById('user-hub-empty-title');
             const emptyDesc = document.getElementById('user-hub-empty-desc');
             if (!grid || !empty) return;
 
-            let activeItems = savedList;
+            const savedItems = appState.items.filter(i => appState.savedIds.includes(i.id));
+            const likedItems = appState.items.filter(i => appState.likedIds.includes(i.id));
+            const myItems = appState.items.filter(i => i.ownerId === CURRENT_USER_OWNER);
+
+            const savedBadge = document.getElementById('hub-saved-count');
+            const likedBadge = document.getElementById('hub-liked-count');
+            const mineBadge = document.getElementById('hub-mine-count');
+            if (savedBadge) savedBadge.textContent = savedItems.length;
+            if (likedBadge) likedBadge.textContent = likedItems.length;
+            if (mineBadge) mineBadge.textContent = myItems.length;
+
+            let list = savedItems;
             let isMine = false;
             if (activeUserHubTab === 'liked') {
-                activeItems = likedList;
-                if (emptyTitle) emptyTitle.textContent = 'No liked lists yet';
-                if (emptyDesc) emptyDesc.textContent = 'Tap the heart button on any list in the live directory to see it here.';
+                list = likedItems;
             } else if (activeUserHubTab === 'mine') {
-                activeItems = myList;
+                list = myItems;
                 isMine = true;
-                if (emptyTitle) emptyTitle.textContent = 'You haven’t created any lists yet';
-                if (emptyDesc) emptyDesc.textContent = 'Click "Create New List" above to publish your first web/app, business, or affiliate listing.';
-            } else {
-                if (emptyTitle) emptyTitle.textContent = 'No saved lists yet';
-                if (emptyDesc) emptyDesc.textContent = 'Tap Save on any list in the live directory to bookmark it here.';
             }
 
-            if (activeItems.length === 0) {
+            if (list.length === 0) {
                 grid.innerHTML = '';
                 empty.classList.remove('hidden');
+                if (activeUserHubTab === 'saved') {
+                    emptyTitle.textContent = 'No saved lists yet';
+                    emptyDesc.textContent = 'Tap Save on any list in the live directory to bookmark it here.';
+                } else if (activeUserHubTab === 'liked') {
+                    emptyTitle.textContent = 'No liked lists yet';
+                    emptyDesc.textContent = 'Tap the heart button on lists you appreciate to keep them here.';
+                } else {
+                    emptyTitle.textContent = 'You haven’t created any lists yet';
+                    emptyDesc.textContent = 'Click "Create New List" above to publish your first web/app, business, or affiliate link.';
+                }
             } else {
                 empty.classList.add('hidden');
-                grid.innerHTML = activeItems.map(item => buildCardHtml(item, isMine)).join('');
+                grid.innerHTML = list.map(item => buildCardHtml(item, isMine)).join('');
             }
             refreshIcons();
         }
 
-        // Editor / Create Items Management
+        // Create & Manage Items
         function renderEditorItems() {
-            const listEl = document.getElementById('editor-items-list');
+            const container = document.getElementById('editor-items-list');
             const countEl = document.getElementById('editor-item-count');
-            if (!listEl) return;
+            if (!container) return;
 
-            const userItems = appState.items.filter(i => isUserOwnedItem(i));
-            if (countEl) countEl.textContent = String(userItems.length);
+            const myItems = appState.items.filter(i => i.ownerId === CURRENT_USER_OWNER);
+            if (countEl) countEl.textContent = myItems.length;
 
-            if (userItems.length === 0) {
-                listEl.innerHTML = `
-                    <div class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-2xl space-y-2.5">
-                        <p class="text-sm font-bold text-slate-800">No items added yet</p>
-                        <p class="text-xs text-slate-500">Click "+ Add to Your List" to publish your first entry.</p>
-                        <button type="button" onclick="openItemModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Entry
-                        </button>
+            if (myItems.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center border border-dashed border-slate-200 rounded-2xl space-y-2">
+                        <p class="text-sm font-bold text-slate-800">No items created yet</p>
+                        <p class="text-xs text-slate-500">Click "Add to Your List" to publish your first entry.</p>
                     </div>
                 `;
-                refreshIcons();
                 return;
             }
 
-            listEl.innerHTML = userItems.map(item => {
-                const catInfo = getCategoryDisplay(item);
-                const thumb = item.image
-                    ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover">`
-                    : `<i data-lucide="${catInfo.icon}" class="w-4 h-4 text-indigo-600"></i>`;
-
+            container.innerHTML = myItems.map(item => {
+                const cat = getCategoryDisplay(item);
                 return `
-                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                                ${thumb}
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white border border-slate-200 text-slate-700">${escapeHtml(cat.label)}</span>
+                                ${item.badge ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${escapeHtml(item.badge)}</span>` : ''}
                             </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h4>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${catInfo.color} shrink-0">${escapeHtml(catInfo.label)}</span>
-                                </div>
-                                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(item.description)}</p>
-                            </div>
+                            <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h4>
+                            <p class="text-xs text-slate-500 truncate">${escapeHtml(item.description)}</p>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="openItemModal('${escapeHtml(item.id)}')" class="p-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Edit">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="openItemModal('${escapeHtml(item.id)}')"
+                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                Edit
                             </button>
-                            <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')" class="p-2 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')"
+                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                Delete
                             </button>
                         </div>
                     </div>
                 `;
             }).join('');
             refreshIcons();
+        }
+
+        function toggleCustomCategoryField() {
+            const catSelect = document.getElementById('item-category');
+            const wrapper = document.getElementById('custom-category-wrapper');
+            const customInput = document.getElementById('item-custom-category');
+            if (!catSelect || !wrapper) return;
+            if (catSelect.value === 'others') {
+                wrapper.classList.remove('hidden');
+                if (customInput) customInput.required = true;
+            } else {
+                wrapper.classList.add('hidden');
+                if (customInput) customInput.required = false;
+            }
+        }
+
+        function handleItemImageUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 260, (dataUrl) => {
+                tempItemImage = dataUrl;
+                updateItemImagePreview();
+            });
+        }
+
+        function clearItemImage() {
+            tempItemImage = '';
+            const input = document.getElementById('item-image-input');
+            if (input) input.value = '';
+            updateItemImagePreview();
+        }
+
+        function updateItemImagePreview() {
+            const preview = document.getElementById('item-image-preview');
+            const clearBtn = document.getElementById('item-image-clear');
+            if (!preview) return;
+            if (tempItemImage) {
+                preview.innerHTML = `<img src="${escapeHtml(tempItemImage)}" alt="Preview" class="w-full h-full object-cover">`;
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } else {
+                preview.innerHTML = `<i data-lucide="image" class="w-6 h-6"></i>`;
+                if (clearBtn) clearBtn.classList.add('hidden');
+                refreshIcons();
+            }
         }
 
         function openItemModal(editId = '') {
@@ -1594,136 +1865,95 @@
             const catInput = document.getElementById('item-category');
             const customCatInput = document.getElementById('item-custom-category');
             const badgeInput = document.getElementById('item-badge');
-            const itemTitleInput = document.getElementById('item-title');
+            const nameInput = document.getElementById('item-title');
             const urlInput = document.getElementById('item-url');
             const descInput = document.getElementById('item-description');
-
-            currentUploadedItemImage = '';
-            clearItemImage();
+            if (!modal) return;
 
             if (editId) {
-                const existing = appState.items.find(i => i.id === editId);
-                if (existing) {
-                    titleEl.textContent = 'Edit Listing';
-                    idInput.value = existing.id;
-                    catInput.value = existing.category || 'websites';
-                    customCatInput.value = existing.customCategory || '';
-                    badgeInput.value = existing.badge || '';
-                    itemTitleInput.value = existing.title || '';
-                    urlInput.value = existing.url || '';
-                    descInput.value = existing.description || '';
-                    if (existing.image) {
-                        currentUploadedItemImage = existing.image;
-                        setItemImagePreview(existing.image);
-                    }
-                }
+                const item = appState.items.find(i => i.id === editId);
+                if (!item) return;
+                titleEl.textContent = 'Edit Listing';
+                idInput.value = item.id;
+                catInput.value = item.category || 'websites';
+                customCatInput.value = item.customCategory || '';
+                badgeInput.value = item.badge || '';
+                nameInput.value = item.title || '';
+                urlInput.value = item.url || '';
+                descInput.value = item.description || '';
+                tempItemImage = item.image || '';
             } else {
                 titleEl.textContent = 'Add New Item to Your-Page';
                 idInput.value = '';
                 catInput.value = 'websites';
                 customCatInput.value = '';
                 badgeInput.value = '';
-                itemTitleInput.value = '';
+                nameInput.value = '';
                 urlInput.value = '';
                 descInput.value = '';
+                tempItemImage = '';
             }
 
             toggleCustomCategoryField();
+            updateItemImagePreview();
             modal.classList.remove('hidden');
             refreshIcons();
         }
 
         function closeItemModal() {
-            document.getElementById('item-modal').classList.add('hidden');
+            const modal = document.getElementById('item-modal');
+            if (modal) modal.classList.add('hidden');
         }
 
-        function toggleCustomCategoryField() {
-            const cat = document.getElementById('item-category').value;
-            const wrapper = document.getElementById('custom-category-wrapper');
-            const customInput = document.getElementById('item-custom-category');
-            if (cat === 'others') {
-                wrapper.classList.remove('hidden');
-                customInput.required = true;
-            } else {
-                wrapper.classList.add('hidden');
-                customInput.required = false;
-            }
-        }
-
-        function setItemImagePreview(src) {
-            const preview = document.getElementById('item-image-preview');
-            const clearBtn = document.getElementById('item-image-clear');
-            if (preview) preview.innerHTML = `<img src="${escapeHtml(src)}" alt="Preview" class="w-full h-full object-cover">`;
-            if (clearBtn) clearBtn.classList.remove('hidden');
-        }
-
-        function clearItemImage() {
-            currentUploadedItemImage = '';
-            const input = document.getElementById('item-image-input');
-            const preview = document.getElementById('item-image-preview');
-            const clearBtn = document.getElementById('item-image-clear');
-            if (input) input.value = '';
-            if (preview) preview.innerHTML = `<i data-lucide="image" class="w-6 h-6"></i>`;
-            if (clearBtn) clearBtn.classList.add('hidden');
-            refreshIcons();
-        }
-
-        async function handleItemImageUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-                const dataUrl = await compressImageFile(file, 220, 0.8);
-                currentUploadedItemImage = dataUrl;
-                setItemImagePreview(dataUrl);
-            } catch (e) {
-                showToast('Could not load image');
-            }
+        function normalizeUrl(raw) {
+            const trimmed = (raw || '').trim();
+            if (!trimmed) return '';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return 'https://' + trimmed;
         }
 
         function saveItemForm(event) {
             event.preventDefault();
-            const editId = document.getElementById('item-id').value;
+            const idVal = document.getElementById('item-id').value;
             const category = document.getElementById('item-category').value;
             const customCategory = document.getElementById('item-custom-category').value.trim();
             const badge = document.getElementById('item-badge').value.trim();
             const title = document.getElementById('item-title').value.trim();
-            const url = document.getElementById('item-url').value.trim();
+            const url = normalizeUrl(document.getElementById('item-url').value);
             const description = document.getElementById('item-description').value.trim();
 
             if (!title || !description) return;
 
-            if (editId) {
-                const idx = appState.items.findIndex(i => i.id === editId);
-                if (idx !== -1) {
-                    appState.items[idx] = {
-                        ...appState.items[idx],
-                        category,
-                        customCategory: category === 'others' ? customCategory : '',
-                        badge,
-                        title,
-                        url,
-                        description,
-                        image: currentUploadedItemImage
-                    };
+            if (idVal) {
+                const existing = appState.items.find(i => i.id === idVal);
+                if (existing) {
+                    existing.category = category;
+                    existing.customCategory = category === 'others' ? customCategory : '';
+                    existing.badge = badge;
+                    existing.title = title;
+                    existing.url = url;
+                    existing.description = description;
+                    existing.image = tempItemImage;
                 }
-                showToast('Entry updated & saved!');
+                showToast('Listing updated!');
             } else {
                 const newItem = {
-                    id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                    ownerId: currentSessionOwnerId,
+                    id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    ownerId: CURRENT_USER_OWNER,
+                    authorHandle: appState.profile.handle || 'yourpage',
                     category,
                     customCategory: category === 'others' ? customCategory : '',
                     badge,
                     title,
                     url,
                     description,
-                    image: currentUploadedItemImage,
-                    clicks: 0,
+                    image: tempItemImage,
                     likes: 0,
+                    views: 0,
                     createdAt: Date.now()
                 };
                 appState.items.unshift(newItem);
-                showToast('Added to Your-Page!');
+                showToast('Published to Your-Page!');
             }
 
             saveState();
@@ -1734,70 +1964,101 @@
             renderUserHub();
         }
 
-        function deleteItem(itemId) {
-            appState.items = appState.items.filter(i => i.id !== itemId);
-            appState.likedIds = (appState.likedIds || []).filter(id => id !== itemId);
-            appState.savedIds = (appState.savedIds || []).filter(id => id !== itemId);
+        function deleteItem(id) {
+            const idx = appState.items.findIndex(i => i.id === id);
+            if (idx === -1) return;
+            appState.items.splice(idx, 1);
+            appState.deletedIds = Array.from(new Set([...(appState.deletedIds || []), id]));
+            appState.likedIds = appState.likedIds.filter(x => x !== id);
+            appState.savedIds = appState.savedIds.filter(x => x !== id);
             saveState();
+            updateHeaderCounts();
             renderCategoryTabs();
             renderDirectory();
             renderEditorItems();
             renderUserHub();
-            showToast('Entry deleted');
+            showToast('List permanently deleted.');
         }
 
-        // JSON File Backup & Restore
-        function exportBackupFile() {
-            try {
-                const dataStr = JSON.stringify(appState, null, 2);
-                const blob = new Blob([dataStr], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `your-page-backup-${new Date().toISOString().slice(0, 10)}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showToast('Backup file downloaded!');
-            } catch (e) {
-                showToast('Backup export failed');
+        // External Link Safety Check & Info Modal
+        function handleCardVisit(id) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item || !item.url) return;
+            item.views = (Number(item.views) || 0) + 1;
+            saveState();
+
+            pendingExternalUrl = item.url;
+            pendingExternalItemId = id;
+            const targetEl = document.getElementById('external-link-target');
+            const modal = document.getElementById('external-link-modal');
+            if (targetEl) targetEl.textContent = item.url;
+            if (modal) modal.classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeExternalLinkModal() {
+            const modal = document.getElementById('external-link-modal');
+            if (modal) modal.classList.add('hidden');
+            pendingExternalUrl = '';
+            pendingExternalItemId = '';
+        }
+
+        function confirmExternalLink() {
+            if (pendingExternalUrl) {
+                window.open(pendingExternalUrl, '_blank', 'noopener,noreferrer');
             }
+            closeExternalLinkModal();
         }
 
-        function importBackupFile(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                try {
-                    const parsed = JSON.parse(ev.target.result);
-                    appState = sanitizeLoadedState(parsed);
-                    saveState();
-                    syncProfileInputs();
-                    updateAvatarPreview();
-                    renderThemeSelector();
-                    renderCategoryTabs();
-                    renderDirectory();
-                    renderEditorItems();
-                    renderUserHub();
-                    showToast('Backup restored successfully!');
-                } catch (err) {
-                    showToast('Invalid backup file');
+        function openInfoModal(id) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item) return;
+            item.views = (Number(item.views) || 0) + 1;
+            saveState();
+
+            const cat = getCategoryDisplay(item);
+            const catEl = document.getElementById('info-modal-category');
+            const imgEl = document.getElementById('info-modal-image');
+            const titleEl = document.getElementById('info-modal-title');
+            const badgeEl = document.getElementById('info-modal-badge');
+            const descEl = document.getElementById('info-modal-description');
+            const modal = document.getElementById('info-modal');
+
+            if (catEl) catEl.textContent = cat.label;
+            if (imgEl) {
+                imgEl.innerHTML = item.image
+                    ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover">`
+                    : `<i data-lucide="${cat.icon}" class="w-6 h-6 text-indigo-600"></i>`;
+            }
+            if (titleEl) titleEl.textContent = item.title;
+            if (badgeEl) {
+                if (item.badge && item.badge.trim()) {
+                    badgeEl.textContent = item.badge.trim();
+                    badgeEl.classList.remove('hidden');
+                } else {
+                    badgeEl.classList.add('hidden');
                 }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
+            }
+            if (descEl) descEl.textContent = item.description;
+            if (modal) modal.classList.remove('hidden');
+            refreshIcons();
         }
 
-        // Notify Waitlist Modal
+        function closeInfoModal() {
+            const modal = document.getElementById('info-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // Top Lists Notify Modal
         function openNotifyModal() {
-            document.getElementById('notify-modal').classList.remove('hidden');
+            const modal = document.getElementById('notify-modal');
+            if (modal) modal.classList.remove('hidden');
             refreshIcons();
         }
 
         function closeNotifyModal() {
-            document.getElementById('notify-modal').classList.add('hidden');
+            const modal = document.getElementById('notify-modal');
+            if (modal) modal.classList.add('hidden');
         }
 
         function submitNotifyForm(event) {
@@ -1805,50 +2066,23 @@
             const emailInput = document.getElementById('notify-email');
             if (emailInput) emailInput.value = '';
             closeNotifyModal();
-            showToast('You are on the Top Lists waitlist!');
+            showToast('You’re on the Top Lists waitlist!');
         }
 
-        // Helpers
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        let toastTimer = null;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toast-message');
-            if (!toast || !msgEl) return;
-            msgEl.textContent = msg;
-            toast.classList.remove('translate-y-16', 'opacity-0', 'pointer-events-none');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('translate-y-16', 'opacity-0', 'pointer-events-none');
-            }, 2600);
-        }
-
-        function refreshIcons() {
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
-        }
-
-        // Initialize Application
-        window.addEventListener('DOMContentLoaded', () => {
+        // Initialize on Window Load
+        window.onload = function () {
             syncProfileInputs();
             updateAvatarPreview();
-            renderThemeSelector();
+            updateRecoveryCodeDisplay();
             renderCategoryTabs();
             renderDirectory();
             renderEditorItems();
             renderUserHub();
             restoreFromIndexedDB();
+            syncGlobalDirectory();
+            setInterval(syncGlobalDirectory, 15000);
             refreshIcons();
-        });
+        };
     </script>
 </body>
 </html>
